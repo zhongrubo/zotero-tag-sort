@@ -36,6 +36,7 @@ var ZoteroTagSort = {
 			deselectTitle: "清除所有已选择的标签",
 			showAll: "显示全部",
 			showAllTitle: "查看所有标签及其文献数量",
+			resizeColumnTitle: "拖动调整列宽",
 			"alpha-asc": "首字母 A → Z",
 			"alpha-desc": "首字母 Z → A",
 			"time-desc": "添加时间 新 → 旧",
@@ -62,6 +63,7 @@ var ZoteroTagSort = {
 			deselectTitle: "Clear all selected tags",
 			showAll: "Show all",
 			showAllTitle: "Show all tags with item counts",
+			resizeColumnTitle: "Drag to resize column",
 			"alpha-asc": "Alphabetical A → Z",
 			"alpha-desc": "Alphabetical Z → A",
 			"time-desc": "Added time New → Old",
@@ -1379,7 +1381,8 @@ var ZoteroTagSort = {
 			{ key: "name", label: this.t("tagColumn"), title: this.t("sortByNameTitle"), thClass: "zotero-tag-sort-all-th-name" },
 			{ key: "count", label: this.t("countColumn"), title: this.t("sortByCountTitle"), thClass: "zotero-tag-sort-all-th-count" },
 		];
-		for (const column of columns) {
+		for (let i = 0; i < columns.length; i++) {
+			const column = columns[i];
 			const th = doc.createElement("th");
 			th.className = column.thClass;
 			th.setAttribute("scope", "col");
@@ -1402,6 +1405,21 @@ var ZoteroTagSort = {
 				this.sortAllTagsPanel(window, container, column.key);
 			});
 			th.appendChild(sortButton);
+			if (i > 0) {
+				// Match the item-list header: a 10px-wide hit area with a 1px
+				// vertical grip at the left edge, dragged with col-resize.
+				const resizer = doc.createElement("span");
+				resizer.className = "zotero-tag-sort-all-resizer";
+				resizer.setAttribute("data-column-boundary", String(i));
+				resizer.setAttribute("role", "separator");
+				resizer.setAttribute("aria-orientation", "vertical");
+				resizer.setAttribute("aria-label", this.t("resizeColumnTitle"));
+				resizer.title = this.t("resizeColumnTitle");
+				resizer.addEventListener("mousedown", (ev) => {
+					this.startOverviewColumnResize(window, container, panel, i, ev);
+				});
+				th.appendChild(resizer);
+			}
 			headerRow.appendChild(th);
 		}
 		thead.appendChild(headerRow);
@@ -1427,10 +1445,14 @@ var ZoteroTagSort = {
 			summary,
 			tbody,
 			close,
+			colgroup,
 			tags: null,
 			sortKey: "order",
 			sortDir: 1,
+			columnWidths: this.getOverviewColumnWidths(),
+			resizeCleanup: null,
 		};
+		this.applyOverviewColumnWidths(panel);
 
 		itemsPane.appendChild(panel);
 		itemsPane.classList.add("zotero-tag-sort-items-pane");
@@ -1455,7 +1477,16 @@ var ZoteroTagSort = {
 		const itemsPane = this.getItemListPane(window, container);
 		if (panel) {
 			const state = panel.__zoteroTagSortState;
-			if (state) state.closed = true;
+			if (state) {
+				state.closed = true;
+				if (typeof state.resizeCleanup === "function") {
+					try {
+						state.resizeCleanup();
+					}
+					catch (e) {}
+				}
+				state.resizeCleanup = null;
+			}
 			panel.remove();
 		}
 		if (itemsPane) {
@@ -1624,6 +1655,103 @@ var ZoteroTagSort = {
 		}
 		this.updateAllTagsSortHeaders(panel);
 		this.renderAllTagsPanel(panel);
+	},
+
+	getOverviewColumnWidths() {
+		let raw = null;
+		try {
+			raw = Zotero.Prefs.get("extensions.zotero-tag-sort.overviewColumnWidths", true);
+		}
+		catch (e) {}
+		let parts = [];
+		if (typeof raw === "string") {
+			parts = raw.split(",").map((part) => Number(part.trim()));
+		}
+		else if (Array.isArray(raw)) {
+			parts = raw.map(Number);
+		}
+		if (parts.length === 3
+				&& parts.every((value) => Number.isFinite(value) && value > 0)) {
+			const total = parts.reduce((sum, value) => sum + value, 0);
+			return parts.map((value) => value / total);
+		}
+		return [0.14, 0.64, 0.22];
+	},
+
+	saveOverviewColumnWidths(widths) {
+		try {
+			Zotero.Prefs.set(
+				"extensions.zotero-tag-sort.overviewColumnWidths",
+				widths.map((value) => (value * 100).toFixed(2)).join(","),
+				true
+			);
+		}
+		catch (e) {
+			this.logError(e);
+		}
+	},
+
+	applyOverviewColumnWidths(panel) {
+		const state = panel.__zoteroTagSortState;
+		if (!state || !state.colgroup) return;
+		const cols = state.colgroup.children;
+		for (let i = 0; i < cols.length && i < state.columnWidths.length; i++) {
+			cols[i].style.width = (state.columnWidths[i] * 100).toFixed(4) + "%";
+		}
+	},
+
+	// Drag a header boundary just like Zotero's item list: adjust the two
+	// adjacent columns while keeping the table's total width unchanged.
+	startOverviewColumnResize(window, container, panel, boundaryIndex, ev) {
+		if (ev.button !== 0) return;
+		ev.preventDefault();
+		ev.stopPropagation();
+		const state = panel.__zoteroTagSortState;
+		if (!state || state.closed) return;
+		if (typeof state.resizeCleanup === "function") {
+			state.resizeCleanup();
+		}
+		const cells = Array.from(panel.querySelectorAll("thead th"));
+		const widths = cells.map((cell) => cell.getBoundingClientRect().width);
+		const total = widths.reduce((sum, value) => sum + value, 0);
+		if (!total || widths.some((value) => !Number.isFinite(value) || value <= 0)) {
+			return;
+		}
+		const start = widths.map((value) => value / total);
+		const startX = ev.clientX;
+		const a = boundaryIndex - 1;
+		const b = boundaryIndex;
+		const pairTotal = (start[a] + start[b]) * total;
+		const minWidths = [48, 120, 72];
+		const minA = minWidths[a];
+		const minB = minWidths[b];
+		if (pairTotal < minA + minB) return;
+
+		const onMove = (moveEv) => {
+			const dx = moveEv.clientX - startX;
+			const aWidth = Math.max(minA, Math.min(pairTotal - minB, start[a] * total + dx));
+			const bWidth = pairTotal - aWidth;
+			const next = start.slice();
+			next[a] = aWidth / total;
+			next[b] = bWidth / total;
+			state.columnWidths = next;
+			this.applyOverviewColumnWidths(panel);
+		};
+		const onUp = () => {
+			window.removeEventListener("mousemove", onMove, true);
+			window.removeEventListener("mouseup", onUp, true);
+			window.removeEventListener("blur", onUp, true);
+			panel.classList.remove("zotero-tag-sort-all-resizing");
+			state.resizeCleanup = null;
+			this.saveOverviewColumnWidths(state.columnWidths);
+		};
+		window.addEventListener("mousemove", onMove, true);
+		window.addEventListener("mouseup", onUp, true);
+		window.addEventListener("blur", onUp, true);
+		state.resizeCleanup = onUp;
+		panel.classList.add("zotero-tag-sort-all-resizing");
+		state.columnWidths = start;
+		this.applyOverviewColumnWidths(panel);
 	},
 
 	updateAllTagsSortHeaders(panel) {

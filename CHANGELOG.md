@@ -3,6 +3,19 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.5.0] - 2026-12-28
+
+### 新增 / Added
+
+- 「显示全部」标签总览页的列头新增可拖拽分隔条，交互与 Zotero 文献列表一致：1px 竖线、
+  10px 拖拽热区、`col-resize` 光标。拖动列边界会实时调整相邻两列宽度，同时保持总宽度不变。
+  Added draggable column boundaries to the Show-all tags header, matching the item-list UI
+  (1px grip, 10px hit area, `col-resize` cursor). Dragging resizes adjacent columns while
+  keeping the total width unchanged.
+- 列宽比例会保存，关闭并重新打开总览页或调整页面大小后保持；每列有最小宽度限制。
+  Column proportions are persisted and survive reopening or resizing; each column has a
+  minimum width.
+
 ## [1.4.1] - 2026-12-27
 
 ### 修复 / Fixed
@@ -129,6 +142,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.5.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.2.0...v1.3.0

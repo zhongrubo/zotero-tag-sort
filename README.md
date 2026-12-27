@@ -72,6 +72,14 @@ native filter box stays below the tag list.
 三列按比例填满整张表：序号占 14%、标签名称占 64%、文献数量占 22%，会随总览页宽度自动缩放。
 The columns fill the table proportionally at 14% / 64% / 22% and scale with the page width.
 
+列头分隔线可以直接拖动，交互与 Zotero 文献列表的列宽调节一致（1px 竖线、10px 拖拽热区、
+`col-resize` 光标）；拖动时只改变相邻两列的宽度，总宽度保持不变，调整后的比例会自动保存
+并在重新打开总览页后恢复。
+
+Drag the header dividers to resize columns with the same UI as the item list (1px grip, 10px
+hit area, `col-resize` cursor). Dragging changes the two adjacent columns only, keeps the
+total width fixed, and persists the resulting proportions for the next time the page opens.
+
 点击列头可按标签名称或文献数量排序，再次点击切换方向；点击「序号」恢复标签栏当前排序。
 总览页同样使用浅灰 / 白色斑马纹背景。
 
@@ -198,6 +206,7 @@ build.sh                     # 打包脚本
 | --- | --- | --- |
 | `extensions.zotero-tag-sort.sortMode` | `alpha-asc` | 排序模式 |
 | `extensions.zotero-tag-sort.enableTableLayout` | `true` | 单列表格化布局开关 |
+| `extensions.zotero-tag-sort.overviewColumnWidths` | `14,64,22` | 总览页三列宽度比例（序号,标签名称,文献数量）；也可直接拖动列头分隔线 |
 
 可在 Zotero 的 `about:config` 中修改。
 也可以在 Zotero「设置 → Zotero Tag Sort」中修改。Both can also be changed in
@@ -216,8 +225,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.4.1
-git push origin v1.4.1
+git tag v1.5.0
+git push origin v1.5.0
 ```
 
 ---

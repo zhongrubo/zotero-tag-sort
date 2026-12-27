@@ -312,6 +312,29 @@
 	background-color: var(--fill-quinary);
 }
 
+.zotero-tag-sort-all-resizing {
+	cursor: col-resize;
+	user-select: none;
+}
+
+/* Same affordance as the item-list header: a 1px vertical grip in a 10px
+ * col-resize hit area, sitting on the boundary at the left of the column. */
+.zotero-tag-sort-all-resizer {
+	position: absolute;
+	left: -5px;
+	top: 0;
+	z-index: 2;
+	display: block;
+	height: 100%;
+	min-width: 10px;
+	cursor: col-resize;
+	background: linear-gradient(var(--fill-quarternary), var(--fill-quarternary)) no-repeat center / 1px 66.666667%;
+}
+
+.zotero-tag-sort-all-resizer:hover {
+	background-size: 1px 90%;
+}
+
 .zotero-tag-sort-all-arrow {
 	flex: 0 0 auto;
 	font-size: 0.85em;
