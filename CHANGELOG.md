@@ -3,7 +3,7 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [2.0.0] - 2026-12-28
+## [2.0.1] - 2026-12-28
 
 ### 新增 / Added
 
@@ -35,7 +35,7 @@
 - **测试与基线**：无头回归从 27 项扩展到 65 项（排序、列宽拖拽、选择筛选同步、1–10 栏、
   自动分栏、多文库标签页、按钮显示、回退开关、偏好迁移、搜索）；新增 50 项兼容/架构静态测试、
   22 项 Zotero 7–10 / 11 假对象契约测试；新增 1,000 / 5,000 / 10,000 标签的性能基线脚本与记录
-  （本机 Zotero 11.0，10,000 标签打开总览热态约 162ms，名称排序约 56ms，搜索约 8ms）。
+  （本机 Zotero 11.0，10,000 标签打开总览热态约 163ms，名称排序约 54ms，搜索约 8ms）。
   Expanded the headless regression suite from 27 to 65 checks, added a 50-check static compat
   contract test and a 22-check fake-object Zotero 7–10/11 compat contract test, and added a
   1k/5k/10k performance baseline script and recorded results.
@@ -340,7 +340,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
-[2.0.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.2...v2.0.0
+[2.0.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.2...v2.0.1
 [1.9.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.2...v1.9.0

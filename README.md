@@ -327,8 +327,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v2.0.0
-git push origin v2.0.0
+git tag v2.0.1
+git push origin v2.0.1
 ```
 
 ---
@@ -357,13 +357,13 @@ bootstrap 加载顺序与设置页控件。设置 `KEEP_TEST_DIR=1` 可保留临
 
 ### 性能基线 / Performance baseline
 
-本机记录（macOS，darwin arm64，Zotero 11.0，插件 2.0.0；无头模式；每组两次测量，第二次为热态）：
+本机记录（macOS，darwin arm64，Zotero 11.0，插件 2.0.1；无头模式；每组两次测量，第二次为热态）：
 
 | 标签数 | 打开总览（冷 / 热） | 按名称排序（热） | 按数量排序（热） | 搜索输入（热） | 切换 3 栏（热） |
 | --- | --- | --- | --- | --- | --- |
-| 1,000 | 42 / 32 ms | 8 ms | 4 ms | 4 ms | 35 ms |
-| 5,000 | 108 / 107 ms | 31 ms | 17 ms | 4 ms | 132 ms |
-| 10,000 | 202 / 162 ms | 56 ms | 34 ms | 8 ms | 262 ms |
+| 1,000 | 45 / 35 ms | 8 ms | 5 ms | 2 ms | 33 ms |
+| 5,000 | 117 / 115 ms | 31 ms | 17 ms | 4 ms | 131 ms |
+| 10,000 | 196 / 163 ms | 54 ms | 32 ms | 8 ms | 258 ms |
 
 打开耗时包含 SQL 计数、排序与行渲染；排序、搜索、分栏切换为同步交互耗时。不同机器与磁盘
 会有差异，以 `node tests/performance-baseline.js` 在本机重新测量的结果为准。
