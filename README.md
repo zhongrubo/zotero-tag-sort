@@ -104,7 +104,7 @@ the full index.
 
 点击列头可按标签名称或文献数量排序，再次点击切换方向；**序号列只用于编号，不能排序**。
 排序图标使用 Zotero 文献列表同款的 8px 箭头，只在当前排序列显示，升降序方向与文献列表一致。
-三列表头居中；序号与文献数量列内容居中，标签名称列内容左对齐。总览页同样使用浅灰 / 白色斑马纹背景。
+三列表头居中，且**列名不加粗**（表头与列名按钮均为常规字重）；序号与文献数量列内容居中，标签名称列内容左对齐。总览页同样使用浅灰 / 白色斑马纹背景。
 
 最大化页顶栏分为三块：左侧依次是 **「分栏」「排序」「取消选择」** 三个等宽、等高的图标按钮
 （「分栏」「排序」点击后打开单选菜单，分栏可选 **自动** 或 **1–10 栏**）；右侧是 **搜索框** 与
@@ -121,9 +121,9 @@ summary: **Tag count 826 | 0 selected | 37 items after filtering** (the count sh
 The comma-separated status uses vertical bars, never middle dots. The sidebar Sort / Clear /
 Maximize buttons are also equal-width and all have icons.
 
-顶栏右侧、**关闭按钮左侧的搜索框**：按标签名称做不区分大小写的包含匹配，输入后立即筛选总览页的行；
+顶栏右侧、**关闭按钮左侧的搜索框**（输入框内左侧带放大镜搜索图标）：按标签名称做不区分大小写的包含匹配，输入后立即筛选总览页的行；
 没有匹配时显示「没有匹配的标签」。搜索不改变已选标签、排序或列宽，清空搜索即恢复全部标签。
-A **search box** in the header, immediately left of the Close button, filters the overview rows
+A **search box** in the header, immediately left of the Close button and with a magnifier icon inside on the left, filters the overview rows
 by tag name (case-insensitive substring) as you type; with no match it shows “No matching
 tags”. Searching keeps the selection, sort, and column widths, and clearing restores all tags.
 
@@ -338,7 +338,7 @@ git push origin v2.0.0
 构建并运行无头 Zotero 回归测试（macOS 默认路径；其他平台用 `ZOTERO_BIN` 指定 Zotero 可执行文件）：
 
 ```sh
-node tests/headless-regression.js   # 63 项无头运行时检查（需本机 Zotero）
+node tests/headless-regression.js   # 65 项无头运行时检查（需本机 Zotero）
 node tests/compat-static.js         # 50 项兼容层 / 模块化静态检查
 node tests/compat-contract.js       # 22 项 Zotero 7/10 与 Zotero 11 兼容层契约检查（无需 Zotero）
 node tests/performance-baseline.js  # 1k / 5k / 10k 标签性能基线（需本机 Zotero）

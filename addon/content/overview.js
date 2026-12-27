@@ -26,6 +26,29 @@
 		}
 		this.openAllTagsPanel(window, container);
 	},
+	createSearchIcon(doc) {
+		const NS = "http://www.w3.org/2000/svg";
+		const svg = doc.createElementNS(NS, "svg");
+		svg.setAttribute("class", "zotero-tag-sort-all-search-icon");
+		svg.setAttribute("viewBox", "0 0 24 24");
+		svg.setAttribute("width", "14");
+		svg.setAttribute("height", "14");
+		svg.setAttribute("fill", "none");
+		svg.setAttribute("stroke", "currentColor");
+		svg.setAttribute("stroke-width", "2");
+		svg.setAttribute("stroke-linecap", "round");
+		svg.setAttribute("aria-hidden", "true");
+		const lens = doc.createElementNS(NS, "circle");
+		lens.setAttribute("cx", "11");
+		lens.setAttribute("cy", "11");
+		lens.setAttribute("r", "7");
+		const handle = doc.createElementNS(NS, "path");
+		handle.setAttribute("d", "m20 20-3.5-3.5");
+		svg.appendChild(lens);
+		svg.appendChild(handle);
+		return svg;
+	},
+
 	openAllTagsPanel(window, container) {
 		const doc = window.document;
 		const itemsPane = this.getItemListPane(window, container);
@@ -161,8 +184,13 @@
 			currentState.searchQuery = searchInput.value;
 			this.renderAllTagsPanel(panel);
 		});
-		// Search sits immediately to the left of the Close button on the same line.
-		headerRight.appendChild(searchInput);
+		// Search sits immediately to the left of the Close button on the same line;
+		// the magnifier icon lives inside the input box on the left.
+		const searchBox = doc.createElement("div");
+		searchBox.className = "zotero-tag-sort-all-search-box";
+		searchBox.appendChild(this.createSearchIcon(doc));
+		searchBox.appendChild(searchInput);
+		headerRight.appendChild(searchBox);
 		headerRight.appendChild(close);
 
 		const wrapper = doc.createElement("div");

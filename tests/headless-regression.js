@@ -161,6 +161,11 @@ var RegressionProbe = {
       const headerSearch=panel.querySelector('.zotero-tag-sort-all-search');
       const shr=headerSearch.getBoundingClientRect(), xrNarrow=close.getBoundingClientRect(), hrNarrow=header.getBoundingClientRect();
       check('search box shares the Close row and sits directly left of it', Math.abs((shr.top+shr.height/2)-(xrNarrow.top+xrNarrow.height/2)) <= 1.5 && shr.right <= xrNarrow.left && xrNarrow.left - shr.right >= 0 && xrNarrow.left - shr.right <= 10 && xrNarrow.right <= hrNarrow.right - parseFloat(hs.paddingRight) + 1.5, {search:[shr.x,shr.y,shr.width,shr.height], close:[xrNarrow.x,xrNarrow.y,xrNarrow.width,xrNarrow.height]});
+      const searchBoxEl=headerSearch.closest('.zotero-tag-sort-all-search-box');
+      const searchIconEl=searchBoxEl && searchBoxEl.querySelector('.zotero-tag-sort-all-search-icon');
+      const sbr=searchBoxEl && searchBoxEl.getBoundingClientRect(), sir=searchIconEl && searchIconEl.getBoundingClientRect();
+      const searchPaddingLeft=parseFloat(w.getComputedStyle(headerSearch).paddingLeft);
+      check('search box contains a magnifier icon on the left of its text', !!searchIconEl && searchIconEl.tagName.toLowerCase() === 'svg' && !!searchIconEl.querySelector('circle') && !!searchIconEl.querySelector('path') && sir.left >= sbr.left && sir.right <= shr.left + searchPaddingLeft && searchPaddingLeft >= sir.width + 7, {icon:[sir.x,sir.y,sir.width,sir.height], paddingLeft:searchPaddingLeft, box:[sbr.x,sbr.y,sbr.width,sbr.height]});
       panel.setAttribute('style', oldStyle); if (!oldStyle) panel.removeAttribute('style'); await this.sleep(250);
       const status=()=>panel.querySelector('.zotero-tag-sort-all-status').textContent;
       check('initial filter status visible', status().includes('已选 0 个标签') && status().includes('筛选后 2 篇'), status());
@@ -175,6 +180,10 @@ var RegressionProbe = {
       const indexTd=panel.querySelector('.zotero-tag-sort-all-cell-index');
       check('index width follows digit count (10 tags -> 40px)', Math.round(indexTh.getBoundingClientRect().width) === 40, +indexTh.getBoundingClientRect().width.toFixed(2));
       check('index does not wrap', w.getComputedStyle(indexTd).whiteSpace === 'nowrap', w.getComputedStyle(indexTd).whiteSpace);
+      const nameSortButton=panel.querySelector('.zotero-tag-sort-all-th-name .zotero-tag-sort-all-sort');
+      const staticIndexLabel=panel.querySelector('.zotero-tag-sort-all-th-index .zotero-tag-sort-all-static');
+      const headerCellsForFont=[...panel.querySelectorAll('.zotero-tag-sort-all-table th')];
+      check('overview column names are not bold', headerCellsForFont.length >= 3 && headerCellsForFont.every(th=>w.getComputedStyle(th).fontWeight === '400') && w.getComputedStyle(nameSortButton).fontWeight === '400' && w.getComputedStyle(staticIndexLabel).fontWeight === '400', {th:headerCellsForFont.map(th=>w.getComputedStyle(th).fontWeight), sort:w.getComputedStyle(nameSortButton).fontWeight, static:w.getComputedStyle(staticIndexLabel).fontWeight});
       const sharedRow=rows().find(tr=>tr.__zoteroTagSortName === 'Shared');
       check('notes are excluded from the bibliographic item count', sharedRow && sharedRow.querySelector('.zotero-tag-sort-all-cell-count').textContent.trim() === '2', sharedRow && sharedRow.querySelector('.zotero-tag-sort-all-cell-count').textContent.trim());
       const longRow=rows().find(tr=>tr.__zoteroTagSortName === LONG_NAME);

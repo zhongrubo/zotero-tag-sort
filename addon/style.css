@@ -265,18 +265,40 @@
 	max-width: 100%;
 }
 
+.zotero-tag-sort-all-search-box {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex: 0 1 180px;
+	width: 180px;
+	min-width: 0;
+	max-width: 220px;
+	height: 28px;
+}
+
+.zotero-tag-sort-all-search-icon {
+	position: absolute;
+	left: 7px;
+	top: 50%;
+	z-index: 1;
+	width: 14px;
+	height: 14px;
+	transform: translateY(-50%);
+	color: var(--fill-tertiary);
+	pointer-events: none;
+}
+
 .zotero-tag-sort-all-search {
 	-moz-appearance: none;
 	appearance: none;
 	display: block;
-	flex: 0 1 180px;
-	width: 180px;
+	flex: 1 1 auto;
+	width: 100%;
 	height: 28px;
 	min-width: 0;
-	max-width: 220px;
 	box-sizing: border-box;
 	margin: 0;
-	padding: 2px 8px;
+	padding: 2px 8px 2px 26px;
 	border: var(--material-border);
 	border-radius: 6px;
 	background-color: var(--material-background, #ffffff);
@@ -436,7 +458,7 @@
 	padding: 0;
 	background-color: var(--material-background, #ffffff);
 	border-bottom: var(--material-panedivider);
-	font-weight: 600;
+	font-weight: 400;
 	text-align: left;
 }
 
@@ -454,7 +476,7 @@
 	background-color: transparent;
 	color: inherit;
 	font: inherit;
-	font-weight: 600;
+	font-weight: 400;
 	text-align: inherit;
 	cursor: pointer;
 	white-space: nowrap;
@@ -474,7 +496,7 @@
 	margin: 0;
 	padding: 7px 2px;
 	color: inherit;
-	font-weight: 600;
+	font-weight: 400;
 	white-space: nowrap;
 	overflow: hidden;
 	cursor: default;

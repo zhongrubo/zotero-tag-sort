@@ -11,7 +11,8 @@
   排序与列宽，清空即恢复全部标签。搜索输入使用输入事件与 DocumentFragment 重绘。
   Added a tag-name search box to the overview with live filtering, an empty state, preserved
   selection/sort/widths, and DocumentFragment rendering. The search box now sits in the overview
-  header on the same row as the Close button, immediately to its left.
+  header on the same row as the Close button, immediately to its left, with a magnifier icon
+  inside the box. Overview column headers are no longer bold (regular 400 weight).
 - **自动分栏**：分栏菜单新增「自动」，根据总览页宽度选择 1–3 栏（<700px → 1，≥700px → 2，
   ≥1000px → 3），并随窗口/面板尺寸实时重算；仍保留手动 1–10 栏。
   Added automatic 1–3 column layout driven by the overview width, updating live on resize, while
@@ -31,11 +32,11 @@
   Zotero DOM / 标签选择器 / 模块加载路径 / React fiber / 标签计数 SQL 依赖集中到 `compat.js`。
   Split the plugin into core, prefs, i18n, compat, sort, columns, selection, and overview modules,
   with all Zotero-internal dependencies in the compat layer.
-- **测试与基线**：无头回归从 27 项扩展到 63 项（排序、列宽拖拽、选择筛选同步、1–10 栏、
+- **测试与基线**：无头回归从 27 项扩展到 65 项（排序、列宽拖拽、选择筛选同步、1–10 栏、
   自动分栏、多文库标签页、按钮显示、回退开关、偏好迁移、搜索）；新增 50 项兼容/架构静态测试、
   22 项 Zotero 7–10 / 11 假对象契约测试；新增 1,000 / 5,000 / 10,000 标签的性能基线脚本与记录
   （本机 Zotero 11.0，10,000 标签打开总览热态约 162ms，名称排序约 56ms，搜索约 8ms）。
-  Expanded the headless regression suite from 27 to 63 checks, added a 50-check static compat
+  Expanded the headless regression suite from 27 to 65 checks, added a 50-check static compat
   contract test and a 22-check fake-object Zotero 7–10/11 compat contract test, and added a
   1k/5k/10k performance baseline script and recorded results.
 
