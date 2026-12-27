@@ -88,7 +88,7 @@ for (const name of modules) {
 	check('no Zotero internals outside compat.js: ' + name, hits.length === 0, hits);
 }
 const compatSource = read(path.join(CONTENT, 'compat.js'));
-for (const name of ['getLibraryViews', 'getTagSelectorInstance', 'getSortClass', 'getTagLibraryIDs', 'fetchTagCounts', 'getFilteredItemCount', 'isTagSelectorNode']) {
+for (const name of ['getLibraryViews', 'getTagSelectorInstance', 'getSortClass', 'getTagLibraryIDs', 'fetchTagCounts', 'getFilteredItemCount', 'isTagSelectorNode', 'isShowAutomaticTags', 'setShowAutomaticTags', 'runTagAction', 'deleteTags', 'deleteAutomaticTags']) {
 	check('compat.js provides ' + name, new RegExp('\\b' + name + '\\(').test(compatSource));
 }
 check('SQL tags/itemTags/deletedItems access only in compat.js',
@@ -98,7 +98,9 @@ check('SQL tags/itemTags/deletedItems access only in compat.js',
 // Preferences: all reads/writes go through prefs-store.js; the settings pane
 // script is the only other place allowed to access prefs directly.
 for (const name of modules) {
-	if (name === 'prefs-store.js') continue;
+	// compat.js may read Zotero's own tagSelector.showAutomatic integration pref;
+	// all plugin-owned preferences go through prefs-store.js.
+	if (name === 'prefs-store.js' || name === 'compat.js') continue;
 	const source = stripComments(read(path.join(CONTENT, name)));
 	check('no direct Zotero.Prefs access: ' + name, !/Zotero\.Prefs/.test(source), name);
 }

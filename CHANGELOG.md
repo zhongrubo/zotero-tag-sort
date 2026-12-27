@@ -3,9 +3,28 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [2.0.1] - 2026-12-28
+## [2.1.0] - 2026-12-28
 
 ### 新增 / Added
+
+- **标签右键菜单**：在最大化标签总览页右键标签（或聚焦后按菜单键 / Shift+F10），可以：
+  分配颜色、重命名标签、分割标签、删除标签；已选多个标签时，右键其中一个已选标签还可
+  **批量删除所选的 N 个标签**（删除前会确认）。颜色、重命名与分割复用 Zotero 原生对话框。
+  Added a tag context menu in the maximized overview (right-click, or Menu key / Shift+F10)
+  with Assign Color, Rename Tag, Split Tag, Delete Tag, and batch deletion of the selected tags
+  when multiple tags are selected (with confirmation).
+- **自动标签**：右键菜单可切换「显示自动标签」（与 Zotero 原生 `tagSelector.showAutomatic`
+  偏好同步，侧边栏与总览页一起显示/隐藏仅作为自动标签存在的标签），并可删除当前文库中
+  自动生成的标签（使用 Zotero 原生确认流程）。
+  Added Show automatic tags (synced with Zotero's native preference and sidebar) and
+  Delete automatic tags in library to the context menu.
+- **颜色显示**：为标签分配颜色后，总览页在标签名称左侧显示对应颜色圆点；删除标签或清除颜色后同步更新。
+  Assigned tag colors are now shown as a colored dot before the tag name in the overview.
+- **测试**：无头回归扩展到 77 项，新增右键菜单、批量删除、自动标签显示/隐藏、自动标签删除、
+  颜色圆点与原生操作分发测试；静态契约测试增加到 54 项。
+  Expanded the headless regression suite to 77 checks and the static contract test to 54 checks.
+
+### 搜索、自动分栏与工程化 / Search, columns, and engineering
 
 - **总览页搜索框**：按标签名称不区分大小写查找，实时过滤行，无匹配时显示提示；搜索保持已选标签、
   排序与列宽，清空即恢复全部标签。搜索输入使用输入事件与 DocumentFragment 重绘。
@@ -35,7 +54,7 @@
 - **测试与基线**：无头回归从 27 项扩展到 65 项（排序、列宽拖拽、选择筛选同步、1–10 栏、
   自动分栏、多文库标签页、按钮显示、回退开关、偏好迁移、搜索）；新增 50 项兼容/架构静态测试、
   22 项 Zotero 7–10 / 11 假对象契约测试；新增 1,000 / 5,000 / 10,000 标签的性能基线脚本与记录
-  （本机 Zotero 11.0，10,000 标签打开总览热态约 163ms，名称排序约 54ms，搜索约 8ms）。
+  （本机 Zotero 11.0，10,000 标签打开总览热态约 169ms，名称排序约 61ms，搜索约 8ms）。
   Expanded the headless regression suite from 27 to 65 checks, added a 50-check static compat
   contract test and a 22-check fake-object Zotero 7–10/11 compat contract test, and added a
   1k/5k/10k performance baseline script and recorded results.
@@ -340,7 +359,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
-[2.0.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.2...v2.0.1
+[2.1.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.2...v2.1.0
 [1.9.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.2...v1.9.0

@@ -49,6 +49,149 @@
 		return svg;
 	},
 
+	ensureOverviewContextMenu(window, container, suffix) {
+		const doc = window.document;
+		const id = this.getElementId("zotero-tag-sort-all-context-menu", suffix);
+		let menu = doc.getElementById(id);
+		if (menu) return menu;
+		menu = doc.createXULElement("menupopup");
+		menu.id = id;
+		menu.className = "zotero-tag-sort-all-context-menu";
+		menu.setAttribute("position", "after_end");
+		const addItem = (action, key, opts = {}) => {
+			const item = doc.createXULElement("menuitem");
+			item.id = this.getElementId("zotero-tag-sort-all-context-" + action, suffix);
+			item.setAttribute("data-action", action);
+			item.setAttribute("label", this.t(key));
+			if (opts.type) item.setAttribute("type", opts.type);
+			if (opts.hidden) item.setAttribute("hidden", "true");
+			menu.appendChild(item);
+			return item;
+		};
+		addItem("color", "contextColor");
+		addItem("rename", "contextRename");
+		addItem("split", "contextSplit");
+		addItem("delete", "contextDelete");
+		addItem("deleteSelected", "contextDeleteSelected", { hidden: true });
+		menu.appendChild(doc.createXULElement("menuseparator"));
+		addItem("showAutomatic", "contextShowAutomatic", { type: "checkbox" });
+		addItem("deleteAutomatic", "contextDeleteAutomatic");
+		menu.addEventListener("command", (ev) => {
+			const item = ev.target && ev.target.closest
+				? ev.target.closest("menuitem")
+				: null;
+			const ctx = menu.__zoteroTagSortContext;
+			if (!item || !ctx) return;
+			const action = item.getAttribute("data-action");
+			if (!action) return;
+			this.executeOverviewTagAction(
+				ctx.window,
+				ctx.container,
+				ctx.panel,
+				action,
+				ctx.tagName
+			);
+		});
+		const popupset = doc.querySelector("popupset") || doc.documentElement;
+		popupset.appendChild(menu);
+		return menu;
+	},
+
+	openOverviewContextMenu(window, container, panel, tagName, anchor) {
+		if (!tagName) return;
+		const suffix = this.getSortBarSuffix(container);
+		const menu = this.ensureOverviewContextMenu(window, container, suffix);
+		if (!menu) return;
+		const selected = this.getOverviewSelectedTags(window, container);
+		menu.__zoteroTagSortContext = { window, container, panel, tagName };
+		const deleteItem = menu.querySelector('menuitem[data-action="delete"]');
+		if (deleteItem) {
+			deleteItem.setAttribute("label",
+				this.t("contextDelete").replace("{name}", tagName));
+		}
+		const batchItem = menu.querySelector('menuitem[data-action="deleteSelected"]');
+		if (batchItem) {
+			const showBatch = selected.has(tagName) && selected.size > 1;
+			batchItem.setAttribute("label",
+				this.t("contextDeleteSelected").replace("{count}", String(selected.size)));
+			if (showBatch) batchItem.removeAttribute("hidden");
+			else batchItem.setAttribute("hidden", "true");
+		}
+		const autoItem = menu.querySelector('menuitem[data-action="showAutomatic"]');
+		if (autoItem) {
+			if (this.compat.isShowAutomaticTags()) autoItem.setAttribute("checked", "true");
+			else autoItem.removeAttribute("checked");
+		}
+		try {
+			menu.openPopup(anchor, "after_end", 0, 0, false, true);
+		}
+		catch (e) {
+			this.logError(e);
+		}
+	},
+
+	confirmDeleteTags(window, names) {
+		const title = this.t("deleteConfirmTitle");
+		const message = names.length === 1
+			? this.t("deleteConfirmSingle").replace("{name}", names[0])
+			: this.t("deleteConfirmBatch").replace("{count}", String(names.length));
+		try {
+			return Services.prompt.confirm(window, title, message);
+		}
+		catch (e) {
+			return false;
+		}
+	},
+
+	// Delete tags without asking for confirmation (the menu handler confirms
+	// first; tests and programmatic callers use this directly).
+	async deleteOverviewTags(window, container, panel, tagNames) {
+		const names = Array.from(new Set(tagNames || []));
+		if (!names.length) return false;
+		await this.compat.deleteTags(window, container, names);
+		if (panel) await this.loadAllTagsPanel(window, container, panel);
+		this.updateDeselectButton(window, container);
+		return true;
+	},
+
+	async executeOverviewTagAction(window, container, panel, action, tagName) {
+		if (!panel) return false;
+		if (action === "showAutomatic") {
+			const next = !this.compat.isShowAutomaticTags();
+			this.compat.setShowAutomaticTags(window, container, next);
+			await this.loadAllTagsPanel(window, container, panel);
+			return true;
+		}
+		if (action === "deleteAutomatic") {
+			const ok = await this.compat.deleteAutomaticTags(window, container);
+			if (ok) {
+				await this.loadAllTagsPanel(window, container, panel);
+				this.updateDeselectButton(window, container);
+			}
+			return ok;
+		}
+		if (action === "delete" || action === "deleteSelected") {
+			let names;
+			if (action === "delete") {
+				names = [tagName];
+			}
+			else {
+				names = Array.from(this.getOverviewSelectedTags(window, container));
+				if (!names.includes(tagName)) return false;
+			}
+			if (!names.length) return false;
+			if (!this.confirmDeleteTags(window, names)) return false;
+			return this.deleteOverviewTags(window, container, panel, names);
+		}
+		if (action === "color" || action === "rename" || action === "split") {
+			const ok = await this.compat.runTagAction(window, container, tagName, action);
+			await this.loadAllTagsPanel(window, container, panel);
+			this.updateDeselectButton(window, container);
+			return ok;
+		}
+		return false;
+	},
+
 	openAllTagsPanel(window, container) {
 		const doc = window.document;
 		const itemsPane = this.getItemListPane(window, container);
@@ -275,11 +418,39 @@
 				row.__zoteroTagSortName
 			);
 		});
+		wrapper.addEventListener("contextmenu", (ev) => {
+			const row = ev.target && ev.target.closest
+				? ev.target.closest(".zotero-tag-sort-all-row")
+				: null;
+			if (!row || !row.__zoteroTagSortName) return;
+			ev.preventDefault();
+			ev.stopPropagation();
+			this.openOverviewContextMenu(
+				window,
+				container,
+				panel,
+				row.__zoteroTagSortName,
+				row
+			);
+		});
 		wrapper.addEventListener("keydown", (ev) => {
 			const row = ev.target && ev.target.closest
 				? ev.target.closest(".zotero-tag-sort-all-row")
 				: null;
 			if (!row || !row.__zoteroTagSortName) return;
+			// The context-menu key (or Shift+F10) opens the tag actions menu.
+			if (ev.key === "ContextMenu" || (ev.shiftKey && ev.key === "F10")) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				this.openOverviewContextMenu(
+					window,
+					container,
+					panel,
+					row.__zoteroTagSortName,
+					row
+				);
+				return;
+			}
 			// Arrow keys / Home / End move focus between visible rows without
 			// changing the selection; Enter/Space still toggles selection.
 			if (ev.key === "ArrowDown" || ev.key === "ArrowUp"
@@ -320,6 +491,7 @@
 			clear,
 			columnButton: columnsButton,
 			columnsMenu,
+			contextMenu: this.ensureOverviewContextMenu(window, container, suffix),
 			sortButton: sortAction,
 			tooltip,
 			searchInput,
@@ -506,6 +678,14 @@
 					state.columnsMenu.remove();
 					state.columnsMenu = null;
 				}
+				if (state.contextMenu) {
+					try {
+						state.contextMenu.hidePopup();
+					}
+					catch (e) {}
+					state.contextMenu.remove();
+					state.contextMenu = null;
+				}
 			}
 			panel.remove();
 		}
@@ -531,8 +711,11 @@
 		const state = panel.__zoteroTagSortState;
 		if (!state) return;
 		try {
-			const tags = await this.fetchAllTagCounts(window, container);
+			let tags = await this.fetchAllTagCounts(window, container);
 			if (!panel.parentNode || state.closed) return;
+			if (!this.compat.isShowAutomaticTags()) {
+				tags = tags.filter((row) => !row.automaticOnly);
+			}
 			tags.sort(this._comparator(this.getSortMode(), (row) => row.name));
 			state.tags = tags;
 			state.summary.textContent = this.t("allTagsSummary")
@@ -599,10 +782,20 @@
 			indexCell.textContent = String(i + 1);
 			const nameCell = doc.createElement("td");
 			nameCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-name";
+			const nameWrap = doc.createElement("div");
+			nameWrap.className = "zotero-tag-sort-all-name-wrap";
+			if (row.color) {
+				const colorDot = doc.createElement("span");
+				colorDot.className = "zotero-tag-sort-all-color";
+				colorDot.style.backgroundColor = row.color;
+				colorDot.setAttribute("aria-hidden", "true");
+				nameWrap.appendChild(colorDot);
+			}
 			const nameText = doc.createElement("span");
 			nameText.className = "zotero-tag-sort-all-tag-name";
 			nameText.textContent = row.name;
-			nameCell.appendChild(nameText);
+			nameWrap.appendChild(nameText);
+			nameCell.appendChild(nameWrap);
 			const countCell = doc.createElement("td");
 			countCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-count";
 			countCell.textContent = String(row.count);

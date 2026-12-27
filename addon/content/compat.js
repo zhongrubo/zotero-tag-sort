@@ -339,7 +339,8 @@ var ZoteroTagSortCompat = {
 			}
 			catch (e) {}
 		}
-		let sql = "SELECT t.name AS name, COUNT(DISTINCT it.itemID) AS numItems "
+		let sql = "SELECT t.name AS name, COUNT(DISTINCT it.itemID) AS numItems, "
+			+ "MAX(CASE WHEN it.type = 0 THEN 1 ELSE 0 END) AS hasManual "
 			+ "FROM tags t JOIN itemTags it ON it.tagID = t.tagID "
 			+ "JOIN items i ON i.itemID = it.itemID "
 			+ "WHERE i.libraryID = ? "
@@ -351,13 +352,154 @@ var ZoteroTagSortCompat = {
 		sql += " GROUP BY t.name";
 		for (const libraryID of libraryIDs) {
 			const rows = await Zotero.DB.queryAsync(sql, [libraryID, ...excludedTypeIDs]);
+			let colorMap = null;
+			try {
+				colorMap = Zotero.Tags.getColors(libraryID);
+			}
+			catch (e) {}
 			for (const row of rows || []) {
 				const name = row.name;
-				if (!counts.has(name)) counts.set(name, { name, count: 0 });
-				counts.get(name).count += Number(row.numItems) || 0;
+				if (!counts.has(name)) {
+					counts.set(name, {
+						name,
+						count: 0,
+						// true when every itemTags row for this tag is automatic
+						automaticOnly: true,
+						color: null,
+					});
+				}
+				const entry = counts.get(name);
+				entry.count += Number(row.numItems) || 0;
+				if (Number(row.hasManual)) entry.automaticOnly = false;
+				if (colorMap && colorMap.has(name)) {
+					const colorData = colorMap.get(name);
+					if (colorData && colorData.color && !entry.color) {
+						entry.color = colorData.color;
+					}
+				}
 			}
 		}
 		return Array.from(counts.values());
+	},
+
+	isShowAutomaticTags() {
+		try {
+			const value = Zotero.Prefs.get("tagSelector.showAutomatic");
+			return value === undefined || value === null ? true : !!value;
+		}
+		catch (e) {
+			return true;
+		}
+	},
+
+	// Toggle automatic-tag visibility for every tag selector in the window so
+	// the sidebar and the maximized overview stay in sync.
+	setShowAutomaticTags(window, container, value) {
+		let updated = false;
+		for (const el of this.getContainers(window)) {
+			const inst = this.getTagSelectorInstance(window, el);
+			if (inst && typeof inst.toggleShowAutomatic === "function") {
+				try {
+					inst.toggleShowAutomatic(!!value);
+					updated = true;
+				}
+				catch (e) {}
+			}
+		}
+		if (!updated) {
+			try {
+				Zotero.Prefs.set("tagSelector.showAutomatic", !!value);
+			}
+			catch (e) {}
+		}
+	},
+
+	// Run one of the native tag-selector dialogs (assign color, rename, split,
+	// delete) for a tag picked in the overview. The native implementation reads
+	// the target tag from `instance.contextTag == { name }`.
+	async runTagAction(window, container, tagName, action) {
+		const inst = this.getTagSelectorInstance(window, container);
+		if (!inst) return false;
+		const methodNames = {
+			color: "openColorPickerWindow",
+			rename: "openRenamePrompt",
+			split: "openTagSplitterWindow",
+			delete: "openDeletePrompt",
+		};
+		const method = methodNames[action];
+		if (!method || typeof inst[method] !== "function") return false;
+		const previous = inst.contextTag;
+		inst.contextTag = { name: tagName };
+		try {
+			await inst[method]();
+			return true;
+		}
+		catch (e) {
+			return false;
+		}
+		finally {
+			if (previous === undefined) delete inst.contextTag;
+			else inst.contextTag = previous;
+		}
+	},
+
+	// Delete one or more tags from every library in scope (used for batch
+	// deletion). Automatic tags are regular entries in itemTags and are
+	// removed the same way as manual tags.
+	async deleteTags(window, container, tagNames) {
+		const names = Array.from(new Set(tagNames || []));
+		const libraryIDs = this.getTagLibraryIDs(window, container);
+		const inst = this.getTagSelectorInstance(window, container);
+		for (const name of names) {
+			let tagID = null;
+			try {
+				tagID = Zotero.Tags.getID(name);
+			}
+			catch (e) {}
+			for (const libraryID of libraryIDs) {
+				if (tagID) {
+					try {
+						await Zotero.Tags.removeFromLibrary(libraryID, tagID);
+					}
+					catch (e) {}
+				}
+				try {
+					if (Zotero.Tags.getColors(libraryID).has(name)) {
+						await Zotero.Tags.setColor(libraryID, name, false);
+					}
+				}
+				catch (e) {}
+			}
+		}
+		if (inst && inst.selectedTags && typeof inst.selectedTags.delete === "function") {
+			let changed = false;
+			for (const name of names) {
+				if (inst.selectedTags.delete(name)) changed = true;
+			}
+			if (changed && inst.props && typeof inst.props.onSelection === "function") {
+				try {
+					inst.props.onSelection(inst.selectedTags);
+				}
+				catch (e) {}
+			}
+		}
+		return true;
+	},
+
+	// Delete every automatic tag in the current library using Zotero's own
+	// confirmation flow (and progress UI). The overview reloads afterwards.
+	async deleteAutomaticTags(window, container) {
+		const inst = this.getTagSelectorInstance(window, container);
+		if (inst && typeof inst.deleteAutomatic === "function") {
+			try {
+				await inst.deleteAutomatic();
+				return true;
+			}
+			catch (e) {
+				return false;
+			}
+		}
+		return false;
 	},
 
 	getRequire(window) {

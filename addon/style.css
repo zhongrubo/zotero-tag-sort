@@ -609,9 +609,26 @@
 	text-align: left;
 }
 
+.zotero-tag-sort-all-name-wrap {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	min-width: 0;
+}
+
+.zotero-tag-sort-all-color {
+	flex: 0 0 auto;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
 .zotero-tag-sort-all-tag-name {
 	display: block;
-	width: 100%;
+	flex: 1 1 auto;
+	width: auto;
 	min-width: 0;
 	white-space: nowrap;
 	overflow: hidden;

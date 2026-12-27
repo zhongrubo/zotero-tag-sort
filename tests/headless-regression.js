@@ -267,6 +267,45 @@ var RegressionProbe = {
         check('clearing search restores all rows', rows().length === 10, rows().length);
       }
 
+      // Right-click tag actions: color, rename, split, delete, batch delete,
+      // automatic-tag visibility, and deleting automatic tags.
+      const plugin=w.ZoteroTagSort;
+      const menuContainer=d.querySelector('.zotero-tag-selector');
+      const contextMenu=d.getElementById('zotero-tag-sort-all-context-menu');
+      const fireContext=(row)=>{ const r=row.getBoundingClientRect(); row.dispatchEvent(new w.MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2,clientX:r.left+10,clientY:r.top+10})); };
+      const contextItem=(action)=>contextMenu&&contextMenu.querySelector('menuitem[data-action="'+action+'"]');
+      let alphaMenuRow=rows().find(tr=>tr.__zoteroTagSortName==='Alpha');
+      if (alphaMenuRow) fireContext(alphaMenuRow);
+      await this.waitFor(()=>!!contextMenu && contextMenu.state==='open', 4000);
+      check('right-clicking a tag opens the tag actions menu', !!contextMenu && contextMenu.state==='open' && ['color','rename','split','delete','deleteSelected','showAutomatic','deleteAutomatic'].every(a=>!!contextItem(a)), contextMenu && [...contextMenu.querySelectorAll('menuitem')].map(i=>i.getAttribute('data-action')));
+      check('single delete names the clicked tag', !!contextItem('delete') && contextItem('delete').getAttribute('label').includes('Alpha'), contextItem('delete')&&contextItem('delete').getAttribute('label'));
+      check('batch delete is hidden while only one tag is selected', !!contextItem('deleteSelected') && contextItem('deleteSelected').hasAttribute('hidden'), contextItem('deleteSelected')&&contextItem('deleteSelected').getAttribute('label'));
+      check('automatic-tag options are present and reflect the pref', !!contextItem('showAutomatic') && contextItem('showAutomatic').getAttribute('type')==='checkbox' && contextItem('showAutomatic').getAttribute('checked')==='true' && !!contextItem('deleteAutomatic'), contextItem('showAutomatic')&&contextItem('showAutomatic').getAttribute('checked'));
+      if (contextMenu) contextMenu.hidePopup();
+      const betaMenuRow=rows().find(tr=>tr.__zoteroTagSortName==='Beta');
+      if (betaMenuRow) { betaMenuRow.click(); await this.sleep(900); }
+      const selectedCount=plugin?plugin.getOverviewSelectedTags(w,menuContainer).size:-1;
+      alphaMenuRow=rows().find(tr=>tr.__zoteroTagSortName==='Alpha');
+      if (alphaMenuRow) fireContext(alphaMenuRow);
+      await this.waitFor(()=>!!contextMenu && contextMenu.state==='open', 4000);
+      check('batch delete lists the selected tag count', selectedCount===2 && !!contextItem('deleteSelected') && !contextItem('deleteSelected').hasAttribute('hidden') && contextItem('deleteSelected').getAttribute('label').includes('2'), {selectedCount, label:contextItem('deleteSelected')&&contextItem('deleteSelected').getAttribute('label')});
+      if (contextMenu) contextMenu.hidePopup();
+      if (betaMenuRow) { betaMenuRow.click(); await this.sleep(900); }
+      check('deselecting returns to one selected tag', plugin && plugin.getOverviewSelectedTags(w,menuContainer).size===1, plugin && plugin.getOverviewSelectedTags(w,menuContainer).size);
+      if (plugin) {
+        const inst=plugin.getTagSelectorInstance(w, menuContainer);
+        if (inst) {
+          const actionMethods=['openColorPickerWindow','openRenamePrompt','openTagSplitterWindow','openDeletePrompt'];
+          const originalMethods={}; const actionCalls={}; const originalContext=inst.contextTag;
+          for (const m of actionMethods) { originalMethods[m]=inst[m]; inst[m]=async function(){ actionCalls[m]=this.contextTag&&this.contextTag.name; }; }
+          for (const action of ['color','rename','split']) {
+            await plugin.executeOverviewTagAction(w, menuContainer, panel, action, 'Alpha');
+          }
+          check('right-click actions invoke the native tag dialogs for the clicked tag', actionCalls.openColorPickerWindow==='Alpha' && actionCalls.openRenamePrompt==='Alpha' && actionCalls.openTagSplitterWindow==='Alpha' && inst.contextTag===originalContext, {actionCalls, restored:inst.contextTag===originalContext});
+          for (const m of actionMethods) inst[m]=originalMethods[m];
+        }
+      }
+
       // 1–10 columns and selection preservation.
       let countOk=true; const countDetails=[];
       for (const value of [3, 10, 1]) {
@@ -334,7 +373,6 @@ var RegressionProbe = {
       check('button visibility pref restores the sort button live', !!firstBar() && !!firstBar().querySelector('.tag-selector-sort-button'), firstBar() && [...firstBar().children].map(child=>child.className));
 
       // Multiple library tabs (Zotero 11): every tab has its own controller.
-      const plugin=w.ZoteroTagSort;
       const selectorsBefore=[...d.querySelectorAll('.zotero-tag-selector')];
       let tabOpened=false;
       try {
@@ -413,6 +451,51 @@ var RegressionProbe = {
         Zotero.Prefs.set('extensions.zotero-tag-sort.overviewColumnWidths', '14,64,22', true);
         Zotero.Prefs.set('extensions.zotero-tag-sort.overviewColumnCount', 1, true);
         Zotero.Prefs.set('extensions.zotero-tag-sort.overviewIndexManualWidth', false, true);
+      }
+      // Automatic tags, assigned colors, and deleting automatic tags.
+      if (plugin) {
+        const container=d.querySelector('.zotero-tag-selector');
+        const libID=Zotero.Libraries.userLibraryID;
+        if (plugin.getAllTagsPanel(w, container)) plugin.closeAllTagsPanel(w, container, false);
+        let book=null;
+        try {
+          const items=await Zotero.Items.getAll(libID);
+          book=items.find(i=>i.isRegularItem && i.isRegularItem() && i.getField('title') === 'Regression two');
+        }
+        catch (e) {}
+        if (book) {
+          book.addTag('Auto Only', 1);
+          await book.saveTx();
+        }
+        plugin.toggleAllTagsPanel(w, plugin.getSortBarSuffix(container));
+        await this.waitFor(()=>{ const p=plugin.getAllTagsPanel(w, container); return !!p && p.querySelectorAll('.zotero-tag-sort-all-row').length >= 11; }, 12000);
+        await this.sleep(300);
+        const autoPanel=plugin.getAllTagsPanel(w, container);
+        const autoRow=()=>autoPanel && [...autoPanel.querySelectorAll('.zotero-tag-sort-all-row')].find(tr=>tr.__zoteroTagSortName==='Auto Only');
+        check('automatic tags are shown when showAutomatic is enabled', !!book && !!autoRow(), {book:!!book, rows:autoPanel&&autoPanel.querySelectorAll('.zotero-tag-sort-all-row').length});
+        if (autoPanel) {
+          plugin.compat.setShowAutomaticTags(w, container, false);
+          await plugin.loadAllTagsPanel(w, container, autoPanel);
+          await this.sleep(200);
+          check('hiding automatic tags removes them from the overview', !autoRow() && autoPanel.querySelectorAll('.zotero-tag-sort-all-row').length === 10, autoPanel.querySelectorAll('.zotero-tag-sort-all-row').length);
+          plugin.compat.setShowAutomaticTags(w, container, true);
+          await plugin.loadAllTagsPanel(w, container, autoPanel);
+          await this.sleep(200);
+          check('showing automatic tags restores them', !!autoRow(), autoPanel.querySelectorAll('.zotero-tag-sort-all-row').length);
+
+          await Zotero.Tags.setColor(libID, 'Beta', '#cc0000');
+          await plugin.loadAllTagsPanel(w, container, autoPanel);
+          await this.sleep(200);
+          const betaColorRow=[...autoPanel.querySelectorAll('.zotero-tag-sort-all-row')].find(tr=>tr.__zoteroTagSortName==='Beta');
+          const colorDot=betaColorRow && betaColorRow.querySelector('.zotero-tag-sort-all-color');
+          check('assigned tag colors are shown as a colored dot', !!colorDot && w.getComputedStyle(colorDot).backgroundColor === 'rgb(204, 0, 0)', colorDot && w.getComputedStyle(colorDot).backgroundColor);
+          await Zotero.Tags.setColor(libID, 'Beta', false);
+
+          await plugin.deleteOverviewTags(w, container, autoPanel, ['Auto Only']);
+          await this.sleep(200);
+          check('automatic tags can be deleted from the overview', !autoRow() && !Zotero.Tags.getID('Auto Only'), {rows:autoPanel.querySelectorAll('.zotero-tag-sort-all-row').length, tagID:Zotero.Tags.getID('Auto Only')});
+          plugin.closeAllTagsPanel(w, container, false);
+        }
       }
       await this.write({ok:checks.every(c=>c.pass), checks});
     } catch (e) { await this.write({ok:false, error:String(e), stack:e && e.stack, checks}); }

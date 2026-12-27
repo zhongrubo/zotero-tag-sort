@@ -127,6 +127,19 @@ A **search box** in the header, immediately left of the Close button and with a 
 by tag name (case-insensitive substring) as you type; with no match it shows “No matching
 tags”. Searching keeps the selection, sort, and column widths, and clearing restores all tags.
 
+**标签右键菜单 / Tag context menu**：在总览页右键任意标签（或聚焦标签行后按菜单键 / Shift+F10）可执行：
+分配颜色、重命名标签、分割标签、删除标签；当已选多个标签时，右键其中一个已选标签还可
+**批量删除所选的 N 个标签**（有确认提示）。右键菜单还提供 **显示自动标签** 与
+**删除文献库中的自动标签…**：前者与 Zotero 原生 `tagSelector.showAutomatic` 偏好同步，
+侧边栏与总览页一起显示/隐藏仅作为自动标签存在的标签；后者使用 Zotero 原生确认流程删除当前
+文库中自动生成的标签。为标签分配颜色后，总览页在标签名称左侧显示对应颜色圆点。
+
+Right-click any tag in the overview (or focus a row and press the Menu key / Shift+F10) for
+Assign Color, Rename Tag, Split Tag, and Delete Tag. When multiple tags are selected, right-click
+one of the selected tags to **delete all N selected tags** (with confirmation). The menu also
+offers **Show automatic tags** (synced with Zotero's native preference and sidebar) and
+**Delete automatic tags in library**. Assigned colors appear as a colored dot before the tag name.
+
 标签名称列不显示复选框。标签名称保持单行，超出列宽时显示省略号，悬停或键盘聚焦时通过文字气泡显示完整名称。
 点击标签行的任意位置即可选中 / 取消选中，也可以 Tab 聚焦后按 Enter / 空格切换；聚焦后还可用 ↑ / ↓ / Home / End 在行间移动；操作会与侧边栏标签筛选
 同步；选中行的颜色和文字颜色与侧边栏的选中标签一致。标题栏的「取消选择」按钮可
@@ -233,7 +246,7 @@ it applies immediately and is remembered.
 | --- | --- |
 | Zotero | 7.0 – 11.x（manifest 允许 `7.0` ~ `11.*`，已在 11.0 验证） |
 | 平台 Platform | Windows / macOS / Linux |
-| 性能 Performance | 排序 O(n log n)；总览页用 DocumentFragment 批量构建与事件委托；本机 10,000 标签打开约 0.16–0.20s（见性能基线） |
+| 性能 Performance | 排序 O(n log n)；总览页用 DocumentFragment 批量构建与事件委托；本机 10,000 标签打开约 0.17–0.21s（见性能基线） |
 | 兼容层 Compat layer | Zotero DOM、标签选择器、模块加载路径、React fiber 与标签计数 SQL 集中在 `content/compat.js` |
 | 回退开关 Fallback | 设置页「启用插件功能」可随时回到 Zotero 原生标签选择器 |
 
@@ -327,8 +340,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v2.0.1
-git push origin v2.0.1
+git tag v2.1.0
+git push origin v2.1.0
 ```
 
 ---
@@ -338,13 +351,13 @@ git push origin v2.0.1
 构建并运行无头 Zotero 回归测试（macOS 默认路径；其他平台用 `ZOTERO_BIN` 指定 Zotero 可执行文件）：
 
 ```sh
-node tests/headless-regression.js   # 65 项无头运行时检查（需本机 Zotero）
-node tests/compat-static.js         # 50 项兼容层 / 模块化静态检查
+node tests/headless-regression.js   # 77 项无头运行时检查（需本机 Zotero）
+node tests/compat-static.js         # 54 项兼容层 / 模块化静态检查
 node tests/compat-contract.js       # 22 项 Zotero 7/10 与 Zotero 11 兼容层契约检查（无需 Zotero）
 node tests/performance-baseline.js  # 1k / 5k / 10k 标签性能基线（需本机 Zotero）
 ```
 
-无头回归覆盖：侧边栏按钮、顶栏三区对齐、居中「标签数量」与筛选状态合并为一行、键盘选择与 ↑↓/Home/End 导航、
+无头回归覆盖：侧边栏按钮、顶栏三区对齐、居中「标签数量」与筛选状态合并为一行、键盘选择与 ↑↓/Home/End 导航、右键标签菜单（颜色 / 重命名 / 分割 / 删除 / 批量删除、自动标签显示与删除）、颜色圆点、
 列宽自动适配与拖拽（相邻列改变、总宽不变、偏好保存、重开恢复）、排序（列头升 / 降序、
 重置菜单项、状态行不显示排序方式）、选择与筛选同步、搜索（匹配 / 空结果 / 清空恢复 / 保持选择）、
 1–10 栏与自动分栏（随宽度 1 / 2 / 3 栏）、多文库标签页（每页独立排序栏、选择与总览）、
@@ -357,13 +370,13 @@ bootstrap 加载顺序与设置页控件。设置 `KEEP_TEST_DIR=1` 可保留临
 
 ### 性能基线 / Performance baseline
 
-本机记录（macOS，darwin arm64，Zotero 11.0，插件 2.0.1；无头模式；每组两次测量，第二次为热态）：
+本机记录（macOS，darwin arm64，Zotero 11.0，插件 2.1.0；无头模式；每组两次测量，第二次为热态）：
 
 | 标签数 | 打开总览（冷 / 热） | 按名称排序（热） | 按数量排序（热） | 搜索输入（热） | 切换 3 栏（热） |
 | --- | --- | --- | --- | --- | --- |
-| 1,000 | 45 / 35 ms | 8 ms | 5 ms | 2 ms | 33 ms |
-| 5,000 | 117 / 115 ms | 31 ms | 17 ms | 4 ms | 131 ms |
-| 10,000 | 196 / 163 ms | 54 ms | 32 ms | 8 ms | 258 ms |
+| 1,000 | 52 / 46 ms | 9 ms | 5 ms | 3 ms | 37 ms |
+| 5,000 | 124 / 122 ms | 34 ms | 20 ms | 5 ms | 144 ms |
+| 10,000 | 211 / 169 ms | 61 ms | 37 ms | 8 ms | 288 ms |
 
 打开耗时包含 SQL 计数、排序与行渲染；排序、搜索、分栏切换为同步交互耗时。不同机器与磁盘
 会有差异，以 `node tests/performance-baseline.js` 在本机重新测量的结果为准。

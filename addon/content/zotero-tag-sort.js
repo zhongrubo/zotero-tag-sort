@@ -335,7 +335,7 @@ var ZoteroTagSort = {
 			for (const el of doc.querySelectorAll(".zotero-tag-sort-menu, [id^='zotero-tag-sort-menu']")) {
 				el.remove();
 			}
-			for (const el of doc.querySelectorAll("[id^='zotero-tag-sort-all-columns-menu']")) {
+			for (const el of doc.querySelectorAll("[id^='zotero-tag-sort-all-columns-menu'], [id^='zotero-tag-sort-all-context-menu']")) {
 				el.remove();
 			}
 			const stylesheet = doc.getElementById("zotero-tag-sort-stylesheet");
