@@ -43,8 +43,8 @@ var ZoteroTagSort = {
 			"time-asc": "添加时间 旧 → 新",
 			"length-asc": "名称长度 短 → 长",
 			"length-desc": "名称长度 长 → 短",
-			allTagsTitle: "所有标签",
-			allTagsSummary: "共 {count} 个标签",
+			allTagsTitle: "标签数量",
+			allTagsSummary: "{count}",
 			close: "关闭",
 			indexColumn: "序号",
 			tagColumn: "标签名称",
@@ -72,8 +72,8 @@ var ZoteroTagSort = {
 			"time-asc": "Added time Old → New",
 			"length-asc": "Name length Short → Long",
 			"length-desc": "Name length Long → Short",
-			allTagsTitle: "All tags",
-			allTagsSummary: "{count} tags in total",
+			allTagsTitle: "Tag count",
+			allTagsSummary: "{count}",
 			close: "Close",
 			indexColumn: "No.",
 			tagColumn: "Tag name",
@@ -1076,11 +1076,7 @@ var ZoteroTagSort = {
 		btn.addEventListener("click", (ev) => {
 			ev.preventDefault();
 			ev.stopPropagation();
-			const menu = doc.getElementById(this.getElementId("zotero-tag-sort-menu", suffix));
-			if (menu) {
-				this.updateSortMenuChecked(doc, suffix);
-				menu.openPopup(btn, "after_end", 0, 0, false, true);
-			}
+			this.openSortMenu(doc, suffix, btn);
 		});
 
 		bar.appendChild(btn);
@@ -1154,9 +1150,14 @@ var ZoteroTagSort = {
 		btn.className = "tag-selector-show-all-button";
 		btn.type = "button";
 		btn.title = this.t("showAllTitle");
-		btn.textContent = this.t("showAll");
 		btn.setAttribute("aria-expanded", "false");
 		btn.setAttribute("aria-haspopup", "dialog");
+		const icon = this.createMaximizeIcon(doc);
+		const label = doc.createElement("span");
+		label.className = "tag-selector-show-all-label";
+		label.textContent = this.t("showAll");
+		btn.appendChild(icon);
+		btn.appendChild(label);
 
 		btn.addEventListener("click", (ev) => {
 			ev.preventDefault();
@@ -1165,6 +1166,32 @@ var ZoteroTagSort = {
 		});
 
 		return btn;
+	},
+
+	createMaximizeIcon(doc) {
+		const NS = "http://www.w3.org/2000/svg";
+		const svg = doc.createElementNS(NS, "svg");
+		svg.setAttribute("class", "tag-selector-show-all-icon");
+		svg.setAttribute("viewBox", "0 0 24 24");
+		svg.setAttribute("width", "14");
+		svg.setAttribute("height", "14");
+		svg.setAttribute("fill", "none");
+		svg.setAttribute("stroke", "currentColor");
+		svg.setAttribute("stroke-width", "2");
+		svg.setAttribute("stroke-linecap", "round");
+		svg.setAttribute("stroke-linejoin", "round");
+		svg.setAttribute("aria-hidden", "true");
+		for (const d of [
+			"M8 3H3v5",
+			"M16 3h5v5",
+			"M21 16v5h-5",
+			"M8 21H3v-5",
+		]) {
+			const corner = doc.createElementNS(NS, "path");
+			corner.setAttribute("d", d);
+			svg.appendChild(corner);
+		}
+		return svg;
 	},
 
 	deselectAll(window, suffix) {
@@ -1234,12 +1261,34 @@ var ZoteroTagSort = {
 					this.setSortMode(mode);
 					this.updateSortButtonLabel(doc, suffix);
 					this.applySort(window);
+					this.refreshOpenOverview(window, suffix);
 				});
 				menu.appendChild(item);
 			}
 		}
 
 		return menu;
+	},
+
+	openSortMenu(doc, suffix, anchor) {
+		const menu = doc.getElementById(this.getElementId("zotero-tag-sort-menu", suffix));
+		if (!menu) return;
+		this.updateSortMenuChecked(doc, suffix);
+		menu.openPopup(anchor, "after_end", 0, 0, false, true);
+	},
+
+	refreshOpenOverview(window, suffix) {
+		const container = this.getContainerBySuffix(window, suffix);
+		if (!container) return;
+		const panel = this.getAllTagsPanel(window, container);
+		if (!panel) return;
+		const state = panel.__zoteroTagSortState;
+		if (!state || !state.tags) return;
+		state.sortKey = "order";
+		state.sortDir = 1;
+		state.tags.sort(this._comparator(this.getSortMode(), (row) => row.name));
+		this.updateAllTagsSortHeaders(panel);
+		this.renderAllTagsPanel(panel);
 	},
 
 	updateSortButtonLabel(doc, suffix) {
@@ -1358,7 +1407,10 @@ var ZoteroTagSort = {
 		close.type = "button";
 		close.title = this.t("close");
 		close.setAttribute("aria-label", this.t("close"));
-		close.textContent = "✕";
+		const closeIcon = doc.createElement("span");
+		closeIcon.className = "zotero-tag-sort-all-action-icon";
+		closeIcon.textContent = "✕";
+		close.appendChild(closeIcon);
 		close.addEventListener("click", (ev) => {
 			ev.preventDefault();
 			ev.stopPropagation();
@@ -1383,13 +1435,36 @@ var ZoteroTagSort = {
 		columnLabel.setAttribute("for", columnSelect.id);
 		columnLabel.textContent = this.t("columnsLabel");
 
+		const sortAction = doc.createElement("button");
+		sortAction.id = this.getElementId("zotero-tag-sort-all-sort-action", suffix);
+		sortAction.className = "zotero-tag-sort-all-sort-action";
+		sortAction.type = "button";
+		sortAction.title = this.t("sortTitle");
+		sortAction.setAttribute("aria-haspopup", "menu");
+		const sortActionIcon = this.createSortIcon(doc);
+		const sortActionLabel = doc.createElement("span");
+		sortActionLabel.textContent = this.t("sort");
+		sortAction.appendChild(sortActionIcon);
+		sortAction.appendChild(sortActionLabel);
+		sortAction.addEventListener("click", (ev) => {
+			ev.preventDefault();
+			ev.stopPropagation();
+			this.openSortMenu(doc, suffix, sortAction);
+		});
+
 		const clear = doc.createElement("button");
 		clear.id = this.getElementId("zotero-tag-sort-all-clear", suffix);
 		clear.className = "zotero-tag-sort-all-clear";
 		clear.type = "button";
-		clear.textContent = this.t("deselect");
 		clear.title = this.t("deselectTitle");
 		clear.disabled = true;
+		const clearIcon = doc.createElement("span");
+		clearIcon.className = "zotero-tag-sort-all-action-icon";
+		clearIcon.textContent = "✕";
+		const clearLabel = doc.createElement("span");
+		clearLabel.textContent = this.t("deselect");
+		clear.appendChild(clearIcon);
+		clear.appendChild(clearLabel);
 		clear.addEventListener("click", (ev) => {
 			ev.preventDefault();
 			ev.stopPropagation();
@@ -1397,10 +1472,14 @@ var ZoteroTagSort = {
 			const currentPanel = this.getAllTagsPanel(window, container);
 			if (currentPanel) this.updateOverviewSelection(window, currentPanel);
 		});
+		const actions = doc.createElement("div");
+		actions.className = "zotero-tag-sort-all-actions";
+		actions.appendChild(sortAction);
+		actions.appendChild(clear);
+		actions.appendChild(close);
 		controls.appendChild(columnLabel);
 		controls.appendChild(columnSelect);
-		controls.appendChild(clear);
-		controls.appendChild(close);
+		controls.appendChild(actions);
 
 		header.appendChild(title);
 		header.appendChild(summary);

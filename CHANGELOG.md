@@ -3,6 +3,21 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.7.1] - 2026-12-28
+
+### 改进 / Improved
+
+- 最大化标签总览页的顶部右侧新增「排序」按钮，位于「取消选择」左侧；点击会打开与侧边栏
+  相同的排序菜单，选择后侧边栏和当前已打开的总览页都会按新方式排序。
+  Added a Sort button to the top-right of the maximized overview, left of Clear. It opens the
+  same sort menu as the sidebar; choosing a mode reorders both the sidebar and the open overview.
+- 顶部「排序」「取消选择」「关闭」三个按钮改为相同宽高，并各自带有图标；侧边栏的「最大化」
+  按钮也补上了图标。最大化页标题由「所有标签」改为「标签数量」，后接纯数字数量；标题和
+  数量的字号、字重与颜色保持一致。
+  Top Sort / Clear / Close buttons now share the same width and height, and each has an icon.
+  The sidebar Maximize button also has an icon. The overview title now reads Tag count followed
+  by the plain number, with identical font size, weight, and color.
+
 ## [1.7.0] - 2026-12-28
 
 ### 改进 / Improved
@@ -206,6 +221,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.7.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.2...v1.7.0
 [1.6.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.0...v1.6.1
