@@ -18,15 +18,12 @@ var ZoteroTagSort = {
 	_patched: false,
 	_renderPatched: false,
 	_layoutPatched: false,
-	_originalRender: null,
-	_originalSortTags: null,
-	_originalUpdatePositions: null,
-	_originalRenderTagList: null,
-	_originalComponentDidMountTagList: null,
-	_originalComponentDidUpdateTagList: null,
-	_TagListClass: null,
-	_originalRenderTagSelector: null,
-	_TagSelectorClass: null,
+	// Each window has its own tag-selector classes, and Zotero 11 keeps them
+	// private to the window's module loader. Track every prototype we patch so
+	// multiple windows/views can be restored independently on shutdown.
+	_sortPatches: [],
+	_layoutPatches: [],
+	_layoutDiscoveryPatches: [],
 
 	SORT_MODES: ["alpha-asc", "alpha-desc", "time-desc", "time-asc", "length-asc", "length-desc"],
 	PREF_SORT_MODE: "extensions.zotero-tag-sort.sortMode",
@@ -126,6 +123,38 @@ var ZoteroTagSort = {
 
 	/* ---------------- window management ---------------- */
 
+	_schedule(window, fn, delay) {
+		if (!window || typeof window.setTimeout !== "function") return null;
+		const id = window.setTimeout(() => {
+			const list = window.__zoteroTagSortTimeouts;
+			if (list) {
+				const index = list.indexOf(id);
+				if (index !== -1) list.splice(index, 1);
+			}
+			fn();
+		}, delay);
+		if (!window.__zoteroTagSortTimeouts) {
+			window.__zoteroTagSortTimeouts = [];
+		}
+		window.__zoteroTagSortTimeouts.push(id);
+		return id;
+	},
+
+	_clearWindowTimers(window) {
+		if (!window) return;
+		if (window.__zoteroTagSortTimeouts) {
+			for (const id of window.__zoteroTagSortTimeouts) {
+				window.clearTimeout(id);
+			}
+			window.__zoteroTagSortTimeouts = [];
+		}
+		if (window.__zoteroTagSortHealTimer) {
+			window.clearInterval(window.__zoteroTagSortHealTimer);
+			window.__zoteroTagSortHealTimer = null;
+		}
+		window.__zoteroTagSortHealing = false;
+	},
+
 	addToAllWindows() {
 		for (const win of Zotero.getMainWindows()) {
 			if (!win.ZoteroPane) continue;
@@ -142,23 +171,56 @@ var ZoteroTagSort = {
 	addToWindow(window) {
 		try {
 			const doc = window && window.document;
-			if (!doc || !doc.getElementById("zotero-tag-selector")) {
+			if (!doc || !this.getContainers(window).length) {
 				// The document may not be ready yet — retry a few times.
 				const n = (window.__zoteroTagSortAddAttempts || 0) + 1;
 				window.__zoteroTagSortAddAttempts = n;
 				if (n <= 20) {
-					setTimeout(() => this.addToWindow(window), 300);
+					this._schedule(window, () => this.addToWindow(window), 300);
 				}
 				return;
 			}
+			delete window.__zoteroTagSortAddAttempts;
 			this.injectStylesheet(doc);
 			this.injectSortBar(window);
+			this.ensureDocumentObserver(window);
 			this.ensurePatched(window, 0);
 			this.startSelfHeal(window);
 		}
 		catch (e) {
 			this.logError(e);
 		}
+	},
+
+	// A library tab can be created after the window has finished loading. Look
+	// for newly attached tag-selector containers so each Zotero 11 library view
+	// gets its own sort bar and its own deselect/menu state.
+	ensureDocumentObserver(window) {
+		if (window.__zoteroTagSortDocObserver) return;
+		const doc = window && window.document;
+		if (!doc || !doc.documentElement || typeof window.MutationObserver !== "function") return;
+		const obs = new window.MutationObserver((mutations) => {
+			for (const m of mutations) {
+				for (const node of m.addedNodes) {
+					if (!node || node.nodeType !== 1) continue;
+					let isSelector = false;
+					try {
+						isSelector = (node.matches
+								&& node.matches("#zotero-tag-selector, .zotero-tag-selector"))
+							|| (node.querySelector
+								&& !!node.querySelector("#zotero-tag-selector, .zotero-tag-selector"));
+					}
+					catch (e) {}
+					if (isSelector) {
+						this.injectSortBar(window);
+						this.applySort(window);
+						return;
+					}
+				}
+			}
+		});
+		obs.observe(doc.documentElement, { childList: true, subtree: true });
+		window.__zoteroTagSortDocObserver = obs;
 	},
 
 	// Periodic "self-heal" for the first ~15s after the window loads: re-inject
@@ -168,54 +230,85 @@ var ZoteroTagSort = {
 		if (window.__zoteroTagSortHealing) return;
 		window.__zoteroTagSortHealing = true;
 		let count = 0;
-		let applied = false;
 		const timer = window.setInterval(() => {
 			count++;
 			try {
 				this.injectSortBar(window);
 				this.applySort(window);
-				if (this.forceLayoutRecompute(window)) {
-					applied = true;
-				}
 			}
 			catch (e) {}
 			const doc = window.document;
-			const barPresent = !!(doc && doc.getElementById("zotero-tag-sort-bar"));
+			const containers = this.getContainers(window);
+			const barPresent = containers.length > 0 && containers.every((container) => {
+				const first = container.firstElementChild;
+				return !!(first && first.classList.contains("tag-selector-sort-bar"));
+			});
 			// Per-window check: the render patch must be applied to THIS window's
 			// freshly-created TagSelector class (module-level flags are unreliable
-			// across window reopen).
-			const Z = window.Zotero;
-			const renderPatched = !!(Z && Z.TagSelector && Z.TagSelector.prototype
-				&& Z.TagSelector.prototype.__zoteroTagSortRenderPatched);
+			// across window reopen). Zotero 11 no longer exposes TagSelector on
+			// Zotero, so resolve it through the window's module loader.
+			const cls = this.getSortClass(window);
+			const renderPatched = !!(cls && cls.prototype
+				&& cls.prototype.__zoteroTagSortRenderPatched);
+			let layoutReady = !this.isTableLayoutEnabled();
+			if (!layoutReady) {
+				const first = containers[0];
+				const instance = first ? this.getTagSelectorInstance(window, first) : null;
+				const list = instance && instance.tagListRef && instance.tagListRef.current;
+				layoutReady = !!(list && list.constructor && list.constructor.prototype
+					&& list.constructor.prototype.__zoteroTagSortLayoutPatched);
+				// With no rendered tags yet, there is nothing to lay out; the
+				// prototype patch still applies as soon as the first tag is drawn.
+				if (!layoutReady) {
+					layoutReady = containers.length > 0
+						&& containers.every((container) => !container.querySelector(".tag-selector-item"));
+				}
+			}
 			// Early-stop as soon as everything is confirmed working, so the
 			// startup helper adds only a few light ticks instead of running the
 			// full 15 seconds.
-			if (renderPatched && barPresent && applied) {
+			if (renderPatched && barPresent && layoutReady) {
 				window.clearInterval(timer);
+				window.__zoteroTagSortHealTimer = null;
+				window.__zoteroTagSortHealing = false;
 			}
 			else if (count >= 15) {
 				window.clearInterval(timer);
+				window.__zoteroTagSortHealTimer = null;
+				window.__zoteroTagSortHealing = false;
 			}
 		}, 1000);
+		window.__zoteroTagSortHealTimer = timer;
 	},
 
 	removeFromWindow(window) {
 		try {
 			const doc = window && window.document;
 			if (!doc) return;
-			const container = doc.getElementById("zotero-tag-selector");
-			if (container && container.__zoteroTagSortObserver) {
-				container.__zoteroTagSortObserver.disconnect();
-				delete container.__zoteroTagSortObserver;
+			this._clearWindowTimers(window);
+			if (window.__zoteroTagSortDocObserver) {
+				window.__zoteroTagSortDocObserver.disconnect();
+				delete window.__zoteroTagSortDocObserver;
 			}
-			if (container && container.__zoteroTagSortSelectionObserver) {
-				container.__zoteroTagSortSelectionObserver.disconnect();
-				delete container.__zoteroTagSortSelectionObserver;
+			for (const container of this.getContainers(window)) {
+				if (container.__zoteroTagSortObserver) {
+					container.__zoteroTagSortObserver.disconnect();
+					delete container.__zoteroTagSortObserver;
+				}
+				if (container.__zoteroTagSortSelectionObserver) {
+					container.__zoteroTagSortSelectionObserver.disconnect();
+					delete container.__zoteroTagSortSelectionObserver;
+				}
 			}
-			for (const id of ["zotero-tag-sort-bar", "zotero-tag-sort-menu", "zotero-tag-sort-stylesheet"]) {
-				const el = doc.getElementById(id);
-				if (el) el.remove();
+			for (const el of doc.querySelectorAll(".tag-selector-sort-bar")) {
+				el.remove();
 			}
+			for (const el of doc.querySelectorAll(".zotero-tag-sort-menu, [id^='zotero-tag-sort-menu']")) {
+				el.remove();
+			}
+			const stylesheet = doc.getElementById("zotero-tag-sort-stylesheet");
+			if (stylesheet) stylesheet.remove();
+			delete window.__zoteroTagSortAddAttempts;
 		}
 		catch (e) {
 			this.logError(e);
@@ -241,31 +334,86 @@ var ZoteroTagSort = {
 
 	/* ---------------- patching ---------------- */
 
+	resolveModule(window, ids) {
+		const req = this.getRequire(window);
+		if (!req) return null;
+		for (const id of ids) {
+			try {
+				const mod = req(id);
+				const cls = mod && mod.default ? mod.default : mod;
+				if (cls) return cls;
+			}
+			catch (e) {}
+		}
+		return null;
+	},
+
+	isTagListClass(cls) {
+		return !!(cls && cls.prototype
+			&& typeof cls.prototype.render === "function"
+			&& typeof cls.prototype.updatePositions === "function");
+	},
+
+	// Zotero 7–10 expose the tag-selector container as Zotero.TagSelector.
+	// Zotero 11 makes that container private to tagSelectorContainer.js and only
+	// exposes the presentational component through the window module loader.
+	getSortClass(window) {
+		const Z = window && window.Zotero;
+		if (Z && Z.TagSelector && Z.TagSelector.prototype
+				&& typeof Z.TagSelector.prototype.render === "function") {
+			return Z.TagSelector;
+		}
+		const cls = this.resolveModule(window, [
+			"components/tagSelector.js",
+			"components/tagSelector",
+		]);
+		if (cls && cls.prototype && typeof cls.prototype.render === "function") {
+			return cls;
+		}
+		return null;
+	},
+
+	getTagListClass(window) {
+		const req = this.getRequire(window);
+		if (!req) return null;
+		for (const id of [
+			"components/tagSelector/tagSelectorList.js",
+			"components/tagSelector/tagSelectorList",
+		]) {
+			try {
+				const mod = req(id);
+				const cls = mod && mod.default ? mod.default : mod;
+				if (this.isTagListClass(cls)) return cls;
+			}
+			catch (e) {}
+		}
+		return null;
+	},
+
 	ensurePatched(window, attempt) {
-		const Z = window.Zotero;
-		if (Z && Z.TagSelector) {
+		const cls = this.getSortClass(window);
+		if (cls) {
 			// Always (re-)patch when a window is opened. The tag-selector classes
 			// are per-window: after closing and reopening the main window (without
 			// quitting the app) they are freshly created, so stale module-level
 			// flags must not skip re-patching. patchAll() is idempotent via
 			// per-class prototype flags.
-			this.patchAll(window);
+			this.patchAll(window, cls);
 			this.applySortSoon(window);
 			return;
 		}
 		if (attempt < 80) {
-			setTimeout(() => this.ensurePatched(window, attempt + 1), 250);
+			this._schedule(window, () => this.ensurePatched(window, attempt + 1), 250);
 		}
-		else if (this._retryLogged === undefined) {
+		else if (!this._retryLogged) {
 			this._retryLogged = true;
 			this.log("Zotero.TagSelector not found after retries.");
 		}
 	},
 
-	patchAll(window) {
-		const Z = window.Zotero;
-		const cls = Z.TagSelector;
-		if (!cls || !cls.prototype.render) return false;
+	patchAll(window, cls) {
+		cls = cls || this.getSortClass(window);
+		if (!cls || !cls.prototype || typeof cls.prototype.render !== "function") return false;
 
 		// 1) Sort: wrap render() and re-sort the final tag array via cloneElement.
 		//    Guarded by a per-class prototype flag — tag-selector classes are
@@ -273,22 +421,28 @@ var ZoteroTagSort = {
 		//    new window is opened.
 		if (!cls.prototype.__zoteroTagSortRenderPatched) {
 			const React = this.getReact(window);
+			const originalRender = cls.prototype.render;
+			const record = {
+				cls,
+				originalRender,
+				wrappedRender: null,
+				originalSortTags: null,
+				wrappedSortTags: null,
+			};
 			if (React && typeof React.cloneElement === "function") {
-				this._originalRender = cls.prototype.render;
 				const self = this;
-				cls.prototype.render = function () {
-					const el = self._originalRender.call(this);
+				const wrappedRender = function () {
+					const el = originalRender.call(this);
 					try {
-						// Layout: locate and patch the TagList class through the rendered
-						// element chain (el.type is the presentational TagSelector class),
-						// which does not depend on window.require being available.
-						if (el && el.type) {
-							self.ensureLayoutPatchedFromElement(el.type);
-						}
-						const mode = self.getSortMode();
-						if (el && el.props && Array.isArray(el.props.tags) && el.props.tags.length > 1) {
-							const sorted = self.sortTags(el.props.tags, mode);
-							return React.cloneElement(el, { tags: sorted });
+						// Find the TagList component in the returned tree whenever
+						// possible, so layout still works if a module path changes.
+						self.ensureLayoutPatchedFromElement(el);
+						if (el && el.props) {
+							// Zotero 7–10 put `tags` on the returned TagSelector
+							// element; Zotero 11 returns a plain <div> whose
+							// TagList child carries `tags`. Both are handled by
+							// sorting the element tree.
+							return self.sortElementTree(el, self.getSortMode(), React);
 						}
 					}
 					catch (e) {
@@ -296,38 +450,26 @@ var ZoteroTagSort = {
 					}
 					return el;
 				};
+				cls.prototype.render = wrappedRender;
+				record.wrappedRender = wrappedRender;
 				cls.prototype.__zoteroTagSortRenderPatched = true;
+				this._sortPatches.push(record);
 				this.log("Render (sort) patch applied via React.cloneElement");
 			}
 			else {
 				this.log("React unavailable; using degraded sort patch");
-				this.patchSortTagsFallback(cls);
+				this.patchSortTagsFallback(cls, record);
 				cls.prototype.__zoteroTagSortRenderPatched = true;
+				this._sortPatches.push(record);
 			}
 		}
 
 		// 2) Layout: force a single-column, left-aligned, full-width list.
 		if (this.isTableLayoutEnabled()) {
 			try {
-				const req = this.getRequire(window);
-				let TagList = null;
-				if (req) {
-					for (const id of ["components/tagSelector/tagSelectorList.js", "components/tagSelector/tagSelectorList"]) {
-						try {
-							TagList = req(id);
-							if (TagList) break;
-						}
-						catch (e) {}
-					}
-				}
-				if (TagList && TagList.prototype
-						&& TagList.prototype.render
+				const TagList = this.getTagListClass(window);
+				if (this.isTagListClass(TagList)
 						&& !TagList.prototype.__zoteroTagSortLayoutPatched) {
-					this._TagListClass = TagList;
-					this._originalUpdatePositions = TagList.prototype.updatePositions;
-					this._originalRenderTagList = TagList.prototype.render;
-					this._originalComponentDidMountTagList = TagList.prototype.componentDidMount;
-					this._originalComponentDidUpdateTagList = TagList.prototype.componentDidUpdate;
 					this.applyLayoutPatch(TagList);
 					TagList.prototype.__zoteroTagSortLayoutPatched = true;
 					this.log("Layout patch applied via require");
@@ -341,17 +483,23 @@ var ZoteroTagSort = {
 		return true;
 	},
 
-	patchSortTagsFallback(cls) {
+	patchSortTagsFallback(cls, record) {
 		if (!cls.prototype.sortTags) return;
-		this._originalSortTags = cls.prototype.sortTags;
+		const originalSortTags = cls.prototype.sortTags;
 		const self = this;
-		cls.prototype.sortTags = function (tags) {
+		const wrappedSortTags = function (tags) {
 			const mode = self.getSortMode();
 			self.sortTagsInPlace(tags, mode);
 		};
+		cls.prototype.sortTags = wrappedSortTags;
+		if (record) {
+			record.originalSortTags = originalSortTags;
+			record.wrappedSortTags = wrappedSortTags;
+		}
 	},
 
 	applyLayoutPatch(TagList) {
+		const originalUpdatePositions = TagList.prototype.updatePositions;
 		const originalRender = TagList.prototype.render;
 		const originalComponentDidMount = TagList.prototype.componentDidMount;
 		const originalComponentDidUpdate = TagList.prototype.componentDidUpdate;
@@ -450,94 +598,123 @@ var ZoteroTagSort = {
 				catch (e) {}
 			}
 		};
+
+		this._layoutPatches.push({
+			cls: TagList,
+			originalUpdatePositions,
+			originalRender,
+			originalComponentDidMount,
+			originalComponentDidUpdate,
+		});
 	},
 
-	// Fallback that locates the TagList class WITHOUT window.require, by walking
-	// the rendered element chain: the container render returns <TagSelector>,
-	// whose type is the TagSelector class; TagSelector.render() returns <TagList>,
-	// whose type is the TagList class we need to patch. This guarantees the
-	// layout patch applies on any Zotero build where the tag selector renders.
-	ensureLayoutPatchedFromElement(TagSelectorClass) {
-		if (!this.isTableLayoutEnabled()) return;
-		if (!TagSelectorClass || !TagSelectorClass.prototype
-				|| typeof TagSelectorClass.prototype.render !== "function"
-				|| TagSelectorClass.prototype.__zoteroTagSortSelectorPatched) {
-			return;
+	// Find the TagList class in a rendered React element tree. This is the
+	// safest cross-version route: Zotero 11 moved TagList below an additional
+	// <div>, so checking only el.type (as older versions did) is no longer
+	// enough. It also keeps layout working if a module path changes.
+	patchTagListFromElement(element) {
+		if (!element || typeof element !== "object") return false;
+		if (Array.isArray(element)) {
+			return element.some((child) => this.patchTagListFromElement(child));
 		}
-		TagSelectorClass.prototype.__zoteroTagSortSelectorPatched = true;
-		const origSelRender = TagSelectorClass.prototype.render;
-		this._TagSelectorClass = TagSelectorClass;
-		this._originalRenderTagSelector = origSelRender;
-		const self = this;
-		TagSelectorClass.prototype.render = function () {
-			const selEl = origSelRender.call(this);
-			const TagListClass = selEl && selEl.type;
-			if (TagListClass && TagListClass.prototype
-					&& typeof TagListClass.prototype.render === "function"
-					&& !TagListClass.prototype.__zoteroTagSortLayoutPatched) {
+		if (element.type && this.isTagListClass(element.type)) {
+			if (!element.type.prototype.__zoteroTagSortLayoutPatched) {
 				try {
-					self._TagListClass = TagListClass;
-					self._originalUpdatePositions = TagListClass.prototype.updatePositions;
-					self._originalRenderTagList = TagListClass.prototype.render;
-					self._originalComponentDidMountTagList = TagListClass.prototype.componentDidMount;
-					self._originalComponentDidUpdateTagList = TagListClass.prototype.componentDidUpdate;
-					self.applyLayoutPatch(TagListClass);
-					TagListClass.prototype.__zoteroTagSortLayoutPatched = true;
-					self.log("Layout patch applied via element chain");
+					this.applyLayoutPatch(element.type);
+					element.type.prototype.__zoteroTagSortLayoutPatched = true;
+					this.log("Layout patch applied via rendered elements");
 				}
 				catch (e) {
-					self.logError(e);
+					this.logError(e);
 				}
+			}
+			return true;
+		}
+		if (element.props && element.props.children !== undefined) {
+			return this.patchTagListFromElement(element.props.children);
+		}
+		return false;
+	},
+
+	// Legacy fallback for Zotero 7–10: the container render returns a
+	// presentational TagSelector element without children. Wrap its render once
+	// to inspect the elements it returns (which contain the TagList element).
+	ensureLayoutPatchedFromElement(element) {
+		if (!this.isTableLayoutEnabled()) return;
+		if (this.patchTagListFromElement(element)) return;
+		const Type = element && element.type;
+		if (typeof Type !== "function" || !Type.prototype
+				|| typeof Type.prototype.render !== "function"
+				|| Type.prototype.__zoteroTagSortSelectorPatched) {
+			return;
+		}
+		Type.prototype.__zoteroTagSortSelectorPatched = true;
+		const originalRender = Type.prototype.render;
+		const self = this;
+		const wrappedRender = function () {
+			const selEl = originalRender.call(this);
+			try {
+				self.ensureLayoutPatchedFromElement(selEl);
+			}
+			catch (e) {
+				self.logError(e);
 			}
 			return selEl;
 		};
+		Type.prototype.render = wrappedRender;
+		this._layoutDiscoveryPatches.push({
+			cls: Type,
+			originalRender,
+			wrappedRender,
+		});
 	},
 
 	unpatchAll() {
 		try {
-			const Z = Zotero;
-			if (Z && Z.TagSelector) {
-				if (this._originalRender && Z.TagSelector.prototype.render !== this._originalRender) {
-					Z.TagSelector.prototype.render = this._originalRender;
+			for (const record of this._sortPatches) {
+				const proto = record.cls.prototype;
+				if (record.wrappedRender && proto.render === record.wrappedRender) {
+					proto.render = record.originalRender;
 				}
-				if (this._originalSortTags && Z.TagSelector.prototype.sortTags !== this._originalSortTags) {
-					Z.TagSelector.prototype.sortTags = this._originalSortTags;
+				if (record.wrappedSortTags && proto.sortTags === record.wrappedSortTags) {
+					proto.sortTags = record.originalSortTags;
 				}
+				delete proto.__zoteroTagSortRenderPatched;
 			}
-			if (this._TagListClass) {
-				if (this._originalUpdatePositions) {
-					this._TagListClass.prototype.updatePositions = this._originalUpdatePositions;
+			for (const record of this._layoutPatches) {
+				const proto = record.cls.prototype;
+				if (record.originalUpdatePositions) {
+					proto.updatePositions = record.originalUpdatePositions;
 				}
-				if (this._originalRenderTagList) {
-					this._TagListClass.prototype.render = this._originalRenderTagList;
+				if (record.originalRender) {
+					proto.render = record.originalRender;
 				}
-				if (this._originalComponentDidMountTagList) {
-					this._TagListClass.prototype.componentDidMount = this._originalComponentDidMountTagList;
+				if (record.originalComponentDidMount) {
+					proto.componentDidMount = record.originalComponentDidMount;
 				}
-				if (this._originalComponentDidUpdateTagList) {
-					this._TagListClass.prototype.componentDidUpdate = this._originalComponentDidUpdateTagList;
+				if (record.originalComponentDidUpdate) {
+					proto.componentDidUpdate = record.originalComponentDidUpdate;
 				}
+				delete proto.__zoteroTagSortLayoutPatched;
 			}
-			if (this._TagSelectorClass && this._originalRenderTagSelector
-					&& this._TagSelectorClass.prototype.render !== this._originalRenderTagSelector) {
-				this._TagSelectorClass.prototype.render = this._originalRenderTagSelector;
+			for (const record of this._layoutDiscoveryPatches) {
+				const proto = record.cls.prototype;
+				if (proto.render === record.wrappedRender) {
+					proto.render = record.originalRender;
+				}
+				delete proto.__zoteroTagSortSelectorPatched;
 			}
 		}
 		catch (e) {
 			this.logError(e);
 		}
-		this._originalRender = null;
-		this._originalSortTags = null;
-		this._originalUpdatePositions = null;
-		this._originalRenderTagList = null;
-		this._originalComponentDidMountTagList = null;
-		this._originalComponentDidUpdateTagList = null;
-		this._TagListClass = null;
-		this._originalRenderTagSelector = null;
-		this._TagSelectorClass = null;
+		this._sortPatches = [];
+		this._layoutPatches = [];
+		this._layoutDiscoveryPatches = [];
 		this._renderPatched = false;
 		this._layoutPatched = false;
 		this._patched = false;
+		this._retryLogged = false;
 	},
 
 	/* ---------------- react/require helpers ---------------- */
@@ -565,6 +742,57 @@ var ZoteroTagSort = {
 		}
 		catch (e) {}
 		return null;
+	},
+
+	// Re-sort the tag array wherever it appears in a rendered React tree.
+	// Zotero 7–10 returned <TagSelector tags=…>; Zotero 11 returns a plain
+	// <div> containing <TagList tags=…>, so looking only at el.props.tags misses
+	// the tags in Zotero 11.
+	sortElementTree(element, mode, React) {
+		if (!element || typeof element !== "object") return element;
+		if (Array.isArray(element)) {
+			let changed = false;
+			const children = element.map((child) => {
+				const sorted = this.sortElementTree(child, mode, React);
+				if (sorted !== child) changed = true;
+				return sorted;
+			});
+			return changed ? children : element;
+		}
+		const props = element.props;
+		if (!props) return element;
+		if (Array.isArray(props.tags)) {
+			if (props.tags.length < 2) return element;
+			const sorted = this.sortTags(props.tags, mode);
+			let changed = false;
+			for (let i = 0; i < sorted.length; i++) {
+				if (sorted[i] !== props.tags[i]) {
+					changed = true;
+					break;
+				}
+			}
+			if (changed) {
+				try {
+					return React.cloneElement(element, { tags: sorted });
+				}
+				catch (e) {
+					this.logError(e);
+				}
+			}
+			return element;
+		}
+		if (props.children !== undefined) {
+			const children = this.sortElementTree(props.children, mode, React);
+			if (children !== props.children) {
+				try {
+					return React.cloneElement(element, { children });
+				}
+				catch (e) {
+					this.logError(e);
+				}
+			}
+		}
+		return element;
 	},
 
 	/* ---------------- sorting ---------------- */
@@ -640,32 +868,77 @@ var ZoteroTagSort = {
 
 	/* ---------------- sort UI ---------------- */
 
-	injectSortBar(window) {
-		const doc = window.document;
-		const container = doc.getElementById("zotero-tag-selector");
-		if (!container) return;
+	getContainers(window) {
+		try {
+			const doc = window && window.document;
+			if (!doc) return [];
+			// Zotero 7–10 only gives the primary container an id; Zotero 11 adds
+			// the class and uses suffixed ids for additional library tabs.
+			return Array.from(doc.querySelectorAll(
+				"#zotero-tag-selector, .zotero-tag-selector"
+			));
+		}
+		catch (e) {
+			return [];
+		}
+	},
 
-		let menu = doc.getElementById("zotero-tag-sort-menu");
+	// The primary library tab uses "zotero-tag-selector"; additional Zotero 11
+	// library tabs use "zotero-tag-selector-<tabID>". Keep the primary IDs
+	// unchanged and suffix every other instance so the document stays unique.
+	getSortBarSuffix(container) {
+		const id = container && container.id || "";
+		if (id === "zotero-tag-selector") return "";
+		if (id.indexOf("zotero-tag-selector-") === 0) {
+			return id.slice("zotero-tag-selector".length);
+		}
+		return "";
+	},
+
+	getContainerBySuffix(window, suffix) {
+		for (const container of this.getContainers(window)) {
+			if (this.getSortBarSuffix(container) === suffix) return container;
+		}
+		return null;
+	},
+
+	getElementId(base, suffix) {
+		return base + (suffix || "");
+	},
+
+	injectSortBar(window, container) {
+		if (!container) {
+			// Every library view has its own container/React root in Zotero 11.
+			for (const item of this.getContainers(window)) {
+				this.injectSortBar(window, item);
+			}
+			return;
+		}
+		const doc = window.document;
+		const suffix = this.getSortBarSuffix(container);
+
+		let menu = doc.getElementById(this.getElementId("zotero-tag-sort-menu", suffix));
 		if (!menu) {
-			menu = this.createSortMenu(doc, window);
+			menu = this.createSortMenu(doc, window, suffix);
 			const popupset = doc.querySelector("popupset") || doc.documentElement;
 			popupset.appendChild(menu);
 		}
 
-		let bar = doc.getElementById("zotero-tag-sort-bar");
+		let bar = doc.getElementById(this.getElementId("zotero-tag-sort-bar", suffix));
 		if (!bar || bar.parentNode !== container) {
-			bar = this.createSortBar(doc, window);
+			if (bar) bar.remove();
+			bar = this.createSortBar(doc, window, suffix);
 			container.insertBefore(bar, container.firstChild);
 		}
-		this.updateSortButtonLabel(doc);
-		this.updateDeselectButton(window);
+		this.updateSortButtonLabel(doc, suffix);
+		this.updateDeselectButton(window, container);
 		container.classList.toggle("zotero-tag-sort-table", this.isTableLayoutEnabled());
 
 		// Detect tag-selector re-mounts (childList changes on the container).
 		if (!container.__zoteroTagSortObserver) {
 			const obs = new window.MutationObserver(() => {
-				this.injectSortBar(window);
-				this.applySort(window);
+				this.injectSortBar(window, container);
+				this.applySort(window, container);
 			});
 			obs.observe(container, { childList: true });
 			container.__zoteroTagSortObserver = obs;
@@ -677,7 +950,7 @@ var ZoteroTagSort = {
 			const obs = new window.MutationObserver((mutations) => {
 				for (const m of mutations) {
 					if (m.type === "attributes" && m.attributeName === "class") {
-						this.updateDeselectButton(window);
+						this.updateDeselectButton(window, container);
 						break;
 					}
 				}
@@ -687,13 +960,13 @@ var ZoteroTagSort = {
 		}
 	},
 
-	createSortBar(doc, window) {
+	createSortBar(doc, window, suffix) {
 		const bar = doc.createElement("div");
-		bar.id = "zotero-tag-sort-bar";
+		bar.id = this.getElementId("zotero-tag-sort-bar", suffix);
 		bar.className = "tag-selector-sort-bar";
 
 		const btn = doc.createElement("button");
-		btn.id = "zotero-tag-sort-button";
+		btn.id = this.getElementId("zotero-tag-sort-button", suffix);
 		btn.className = "tag-selector-sort-button";
 		btn.type = "button";
 		btn.title = this.t("sortTitle");
@@ -703,7 +976,7 @@ var ZoteroTagSort = {
 		const icon = this.createSortIcon(doc);
 
 		const label = doc.createElement("span");
-		label.id = "zotero-tag-sort-label";
+		label.id = this.getElementId("zotero-tag-sort-label", suffix);
 		label.className = "tag-selector-sort-label";
 
 		btn.appendChild(icon);
@@ -712,9 +985,9 @@ var ZoteroTagSort = {
 		btn.addEventListener("click", (ev) => {
 			ev.preventDefault();
 			ev.stopPropagation();
-			const menu = doc.getElementById("zotero-tag-sort-menu");
+			const menu = doc.getElementById(this.getElementId("zotero-tag-sort-menu", suffix));
 			if (menu) {
-				this.updateSortMenuChecked(doc);
+				this.updateSortMenuChecked(doc, suffix);
 				menu.openPopup(btn, "after_end", 0, 0, false, true);
 			}
 		});
@@ -723,7 +996,7 @@ var ZoteroTagSort = {
 
 		// "Cancel selection" (clear all selected tags) button on the right side
 		// of the same row as the sort dropdown.
-		const deselectBtn = this.createDeselectButton(doc, window);
+		const deselectBtn = this.createDeselectButton(doc, window, suffix);
 		bar.appendChild(deselectBtn);
 
 		return bar;
@@ -751,9 +1024,9 @@ var ZoteroTagSort = {
 		return svg;
 	},
 
-	createDeselectButton(doc, window) {
+	createDeselectButton(doc, window, suffix) {
 		const btn = doc.createElement("button");
-		btn.id = "zotero-tag-sort-deselect-button";
+		btn.id = this.getElementId("zotero-tag-sort-deselect-button", suffix);
 		btn.className = "tag-selector-deselect-button";
 		btn.type = "button";
 		btn.title = this.t("deselectTitle");
@@ -773,32 +1046,38 @@ var ZoteroTagSort = {
 		btn.addEventListener("click", (ev) => {
 			ev.preventDefault();
 			ev.stopPropagation();
-			this.deselectAll(window);
+			this.deselectAll(window, suffix);
 		});
 
 		return btn;
 	},
 
-	deselectAll(window) {
+	deselectAll(window, suffix) {
 		try {
-			const tagSelector = this.getTagSelectorInstance(window);
+			const container = this.getContainerBySuffix(window, suffix);
+			const tagSelector = this.getTagSelectorInstance(window, container);
 			if (tagSelector && typeof tagSelector.deselectAll === "function") {
 				tagSelector.deselectAll();
 			}
-			this.updateDeselectButton(window);
+			this.updateDeselectButton(window, container);
 		}
 		catch (e) {
 			this.logError(e);
 		}
 	},
 
-	updateDeselectButton(window) {
+	updateDeselectButton(window, container) {
 		try {
 			const doc = window.document;
-			const btn = doc.getElementById("zotero-tag-sort-deselect-button");
+			if (!container) {
+				container = this.getContainers(window)[0] || null;
+			}
+			if (!container) return;
+			const suffix = this.getSortBarSuffix(container);
+			const btn = doc.getElementById(this.getElementId("zotero-tag-sort-deselect-button", suffix));
 			if (!btn) return;
 			let hasSelection = false;
-			const tagSelector = this.getTagSelectorInstance(window);
+			const tagSelector = this.getTagSelectorInstance(window, container);
 			if (tagSelector) {
 				if (typeof tagSelector.getTagSelection === "function") {
 					const sel = tagSelector.getTagSelection();
@@ -813,9 +1092,10 @@ var ZoteroTagSort = {
 		catch (e) {}
 	},
 
-	createSortMenu(doc, window) {
+	createSortMenu(doc, window, suffix) {
 		const menu = doc.createXULElement("menupopup");
-		menu.id = "zotero-tag-sort-menu";
+		menu.id = this.getElementId("zotero-tag-sort-menu", suffix);
+		menu.className = "zotero-tag-sort-menu";
 		menu.setAttribute("position", "after_end");
 
 		const groups = [
@@ -830,14 +1110,14 @@ var ZoteroTagSort = {
 			}
 			for (const mode of groups[gi]) {
 				const item = doc.createXULElement("menuitem");
-				item.id = "zotero-tag-sort-" + mode;
+				item.id = this.getElementId("zotero-tag-sort-" + mode, suffix);
 				item.setAttribute("type", "radio");
 				item.setAttribute("name", "zotero-tag-sort");
 				item.setAttribute("label", this.t(mode));
 				item.setAttribute("value", mode);
 				item.addEventListener("command", () => {
 					this.setSortMode(mode);
-					this.updateSortButtonLabel(doc);
+					this.updateSortButtonLabel(doc, suffix);
 					this.applySort(window);
 				});
 				menu.appendChild(item);
@@ -847,9 +1127,9 @@ var ZoteroTagSort = {
 		return menu;
 	},
 
-	updateSortButtonLabel(doc) {
-		const label = doc.getElementById("zotero-tag-sort-label");
-		const btn = doc.getElementById("zotero-tag-sort-button");
+	updateSortButtonLabel(doc, suffix) {
+		const label = doc.getElementById(this.getElementId("zotero-tag-sort-label", suffix));
+		const btn = doc.getElementById(this.getElementId("zotero-tag-sort-button", suffix));
 		if (label) {
 			label.textContent = this.t("sort");
 		}
@@ -859,10 +1139,10 @@ var ZoteroTagSort = {
 		}
 	},
 
-	updateSortMenuChecked(doc) {
+	updateSortMenuChecked(doc, suffix) {
 		const mode = this.getSortMode();
 		for (const m of this.SORT_MODES) {
-			const item = doc.getElementById("zotero-tag-sort-" + m);
+			const item = doc.getElementById(this.getElementId("zotero-tag-sort-" + m, suffix));
 			if (!item) continue;
 			if (m === mode) {
 				item.setAttribute("checked", "true");
@@ -873,24 +1153,59 @@ var ZoteroTagSort = {
 		}
 	},
 
-	getTagSelectorInstance(window) {
-		let tagSelector = window.ZoteroPane && window.ZoteroPane.tagSelector;
-		if (!tagSelector && window.ZoteroPane_Local) {
-			tagSelector = window.ZoteroPane_Local.tagSelector;
+	getTagSelectorInstance(window, container) {
+		try {
+			const pane = window.ZoteroPane || window.ZoteroPane_Local || null;
+			if (container) {
+				// Zotero 11 supports multiple library tabs in one window, each
+				// with its own LibraryView and TagSelectorContainer instance.
+				const views = pane && pane.libraryViews;
+				if (Array.isArray(views)) {
+					for (const view of views) {
+						if (!view) continue;
+						let matches = false;
+						try {
+							matches = typeof view.getElement === "function"
+								&& view.getElement("zotero-tag-selector") === container;
+						}
+						catch (e) {}
+						if (!matches && typeof view.querySelector === "function") {
+							try {
+								matches = view.querySelector(".zotero-tag-selector") === container;
+							}
+							catch (e) {}
+						}
+						if (matches && view.tagSelector) return view.tagSelector;
+					}
+				}
+				// Zotero 7–10 has a single selector exposed on ZoteroPane.
+				if (pane && pane.tagSelector && this.getSortBarSuffix(container) === "") {
+					return pane.tagSelector;
+				}
+				return this.findContainerInstance(window, container);
+			}
+			let tagSelector = window.ZoteroPane && window.ZoteroPane.tagSelector;
+			if (!tagSelector && window.ZoteroPane_Local) {
+				tagSelector = window.ZoteroPane_Local.tagSelector;
+			}
+			if (!tagSelector) {
+				tagSelector = this.findContainerInstance(window, null);
+			}
+			return tagSelector || null;
 		}
-		if (!tagSelector) {
-			tagSelector = this.findContainerInstance(window);
+		catch (e) {
+			this.logError(e);
+			return null;
 		}
-		return tagSelector;
 	},
 
 	// Fallback: locate the tag-selector React component instance by walking the
-	// fiber tree attached to the #zotero-tag-selector DOM container. This does
+	// fiber tree attached to a tag-selector DOM container. This does
 	// not depend on window.ZoteroPane being available.
-	findContainerInstance(window) {
+	findContainerInstance(window, container) {
 		try {
 			const doc = window.document;
-			const rootEl = doc.getElementById("zotero-tag-selector");
+			const rootEl = container || doc.getElementById("zotero-tag-selector");
 			if (!rootEl) return null;
 			for (const key of Object.keys(rootEl)) {
 				if (key.indexOf("__reactContainer$") === 0 || key.indexOf("__reactFiber$") === 0) {
@@ -918,9 +1233,9 @@ var ZoteroTagSort = {
 	// getter. This works even when the tag selector is idle (no React
 	// re-render), so the single-column layout can never stay stuck in the
 	// native flow layout (tags squeezed side by side).
-	forceLayoutRecompute(window) {
+	forceLayoutRecompute(window, container) {
 		try {
-			const inst = this.getTagSelectorInstance(window);
+			const inst = this.getTagSelectorInstance(window, container);
 			if (inst && inst.tagListRef && inst.tagListRef.current
 					&& inst.tagListRef.current.collectionRef
 					&& inst.tagListRef.current.collectionRef.current) {
@@ -935,13 +1250,25 @@ var ZoteroTagSort = {
 		return false;
 	},
 
-	applySort(window) {
+	applySort(window, container) {
 		try {
-			const tagSelector = this.getTagSelectorInstance(window);
-			if (tagSelector && typeof tagSelector.forceUpdate === "function") {
-				tagSelector.forceUpdate();
+			const containers = container ? [container] : this.getContainers(window);
+			if (containers.length) {
+				for (const item of containers) {
+					const tagSelector = this.getTagSelectorInstance(window, item);
+					if (tagSelector && typeof tagSelector.forceUpdate === "function") {
+						tagSelector.forceUpdate();
+					}
+					this.forceLayoutRecompute(window, item);
+				}
 			}
-			this.forceLayoutRecompute(window);
+			else {
+				const tagSelector = this.getTagSelectorInstance(window);
+				if (tagSelector && typeof tagSelector.forceUpdate === "function") {
+					tagSelector.forceUpdate();
+				}
+				this.forceLayoutRecompute(window);
+			}
 		}
 		catch (e) {
 			this.logError(e);
@@ -952,9 +1279,8 @@ var ZoteroTagSort = {
 		// Retry over a longer window: the tag-selector instance may still be
 		// initializing when the plugin patches the classes.
 		for (let i = 0; i < 20; i++) {
-			setTimeout(() => {
+			this._schedule(window, () => {
 				this.applySort(window);
-				this.forceLayoutRecompute(window);
 			}, i * 500);
 		}
 	},

@@ -3,6 +3,33 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.1.0] - 2026-12-27
+
+正式适配 Zotero 11 的版本。
+
+First release with full Zotero 11 support.
+
+### 新增 / Added
+
+- 适配 Zotero 11.0：标签选择器组件不再挂载到 `Zotero.TagSelector`，改为通过窗口模块加载器
+  定位并补丁标签选择器；排序、单列表格化布局与取消选择按钮在 Zotero 11 中恢复正常工作。
+  Adapted to Zotero 11.0, where the tag-selector components are no longer exposed as
+  `Zotero.TagSelector`; the plugin now resolves them through the window module loader.
+- 支持 Zotero 11 的多文库标签页：每个文库视图分别拥有排序栏、下拉菜单和取消选择按钮，
+  各视图的排序与选择状态互不干扰。
+  Added per-view UI for Zotero 11's multiple library tabs.
+
+### 修复 / Fixed
+
+- 修复 Zotero 11 中排序栏可见，但标签列表不排序、仍按原生流式布局横向排列的问题。
+  Fixed tag sorting and the single-column layout not being applied in Zotero 11.
+- 改进多窗口、重新打开主窗口及文库标签页动态创建时的自动恢复。
+- 修复插件关闭时未能还原补丁，以及窗口卸载回调在插件销毁后报错的问题。
+
+### 兼容性 / Compatibility
+
+- 保留 Zotero 7–10 的兼容路径；`strict_min_version` 为 `7.0`，`strict_max_version` 为 `11.*`。
+
 ## [1.0.2] - 2026-08-26
 
 第二版。整合了开发期间（含此前标记为 1.0.3–1.0.12 的内部迭代）的全部功能与修复。
@@ -32,5 +59,6 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.1.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/zhongrubo/zotero-tag-sort/releases/tag/v1.0.1

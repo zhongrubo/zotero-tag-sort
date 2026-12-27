@@ -4,8 +4,11 @@
  * License: AGPL-3.0
  */
 
-/* Stack the sort bar above the tag list inside the tag-selector root. */
-#zotero-tag-selector {
+/* Stack the sort bar above the tag list inside every tag-selector root.
+ * Zotero 11 library tabs get suffixed IDs (zotero-tag-selector-<tabID>), so
+ * target the shared class as well as the primary id. */
+#zotero-tag-selector,
+.zotero-tag-selector {
 	flex-direction: column;
 }
 
@@ -92,7 +95,8 @@
  * overridden in JS; here we stretch each row to a uniform width). This is
  * gated behind the .zotero-tag-sort-table class, toggled from JS when the
  * enableTableLayout pref is on. */
-#zotero-tag-selector.zotero-tag-sort-table .tag-selector-item {
+#zotero-tag-selector.zotero-tag-sort-table .tag-selector-item,
+.zotero-tag-selector.zotero-tag-sort-table .tag-selector-item {
 	width: auto;
 	right: 14px;
 	display: block;

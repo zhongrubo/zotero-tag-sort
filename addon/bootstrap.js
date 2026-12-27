@@ -20,11 +20,15 @@ async function startup({ id, version, rootURI }, reason) {
 }
 
 function onMainWindowLoad({ window }) {
-	ZoteroTagSort.addToWindow(window);
+	if (ZoteroTagSort) {
+		ZoteroTagSort.addToWindow(window);
+	}
 }
 
 function onMainWindowUnload({ window }) {
-	ZoteroTagSort.removeFromWindow(window);
+	if (ZoteroTagSort) {
+		ZoteroTagSort.removeFromWindow(window);
+	}
 }
 
 function shutdown(data, reason) {

@@ -1,4 +1,4 @@
-# 🏷️ Zotero Tag Sort v1.0.2
+# 🏷️ Zotero Tag Sort v1.1.0
 
 > 给 Zotero 左侧边栏的**标签筛选器**加上排序、线框与整洁排版的开源插件，完整保留原生筛选。
 >
@@ -7,6 +7,19 @@
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Zotero](https://img.shields.io/badge/Zotero-7%2B-red.svg)](https://www.zotero.org/)
 [![Platform](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)]()
+
+---
+
+## 🆕 v1.1.0 更新 / What's new
+
+- **正式支持 Zotero 11.0**：适配 Zotero 11 不再把标签选择器组件挂载到 `Zotero.TagSelector`
+  的改动，排序、单列表格化布局、取消选择与原生筛选全部恢复正常。
+- **支持 Zotero 11 多文库标签页**：每个文库视图独立注入排序栏、菜单与取消选择按钮。
+- 修复 Zotero 11 中排序栏可见但列表不排序、标签仍横向排列的问题。
+- 改进窗口重开、标签页动态创建及插件关闭时的补丁清理。
+
+**Full Zotero 11.0 support**, including sorting, the single-column layout, per-library-tab UI,
+and safer cleanup when windows or the plugin close.
 
 ---
 
@@ -60,7 +73,7 @@ Zotero 会自动替换旧版本，已保存的排序偏好保持不变。
 
 | 项 | 说明 |
 | --- | --- |
-| Zotero | 7.0 – 11.x |
+| Zotero | 7.0 – 11.x（已在 11.0 验证 / verified on 11.0） |
 | 平台 | Windows / macOS / Linux |
 | 性能 | 500+ 标签保持流畅 |
 

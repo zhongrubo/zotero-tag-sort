@@ -42,6 +42,12 @@ A dropdown is added at the top of the tag list (above the search/filter area):
 Selection re-sorts the list in real time. The preference is persisted and survives library
 switches and Zotero restarts.
 
+Zotero 11 的多个文库标签页各自拥有独立的排序栏、下拉菜单和取消选择按钮，排序与选择状态
+互不干扰。在 Zotero 11 中，排序栏位于标签列表上方、原生筛选输入框仍保留在标签列表下方。
+
+Each Zotero 11 library tab gets its own sort bar, menu, and clear-selection button, and the
+native filter box stays below the tag list.
+
 > **关于「添加时间」/ About “added time”**：Zotero 的标签数据表本身不存储标签创建时间戳。
 > 本插件以随创建单调递增的 `tagID` 作为「添加时间」的近似代理（ID 越大越新）。
 > 这是不引入额外数据即可获得的最可靠的创建顺序。
@@ -105,14 +111,15 @@ it applies immediately and is remembered.
 
 | 项 Item | 说明 Value |
 | --- | --- |
-| Zotero | 7.0 – 11.x（manifest 允许 `7.0` ~ `11.*`） |
+| Zotero | 7.0 – 11.x（manifest 允许 `7.0` ~ `11.*`，已在 11.0 验证） |
 | 平台 Platform | Windows / macOS / Linux |
 | 性能 Performance | 排序为 O(n log n) 且使用原生排序器，500+ 标签保持流畅 |
 
-本插件已针对 Zotero 7.0.32 / 9.0.6 / 10.0.0 / 11 开发版的标签选择器内部结构逐一核对。
+本插件已针对 Zotero 7.0.32 / 9.0.6 / 10.0.0 的标签选择器内部结构，并在 Zotero 11.0 中完成
+排序、单列布局、筛选、取消选择与多文库标签页的回归验证。
 
-The plugin has been verified against the tag-selector internals of Zotero 7.0.32, 9.0.6, 10.0.0,
-and 11.x-dev.
+The plugin keeps the verified tag-selector compatibility path for Zotero 7.0.32, 9.0.6, and
+10.0.0, and was regression-tested against Zotero 11.0.
 
 ---
 
@@ -172,8 +179,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.0.2
-git push origin v1.0.2
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 ---
