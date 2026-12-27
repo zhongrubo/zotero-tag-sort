@@ -3,6 +3,13 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.5.2] - 2026-12-28
+
+### 修复 / Fixed
+
+- 「显示全部」总览页的序号、标签名称、文献数量三列，其表头与单元格内容全部改为居中显示。
+  Centered the headers and cell contents of all three overview columns: No., Tag name, and Items.
+
 ## [1.5.1] - 2026-12-28
 
 ### 修复 / Fixed
@@ -149,6 +156,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.5.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.4.0...v1.4.1

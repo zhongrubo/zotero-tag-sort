@@ -304,6 +304,7 @@
 	justify-content: center;
 }
 
+.zotero-tag-sort-all-th-name .zotero-tag-sort-all-sort,
 .zotero-tag-sort-all-th-count .zotero-tag-sort-all-sort {
 	justify-content: center;
 }
@@ -369,6 +370,10 @@
 	text-align: center;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
+}
+
+.zotero-tag-sort-all-cell-name {
+	text-align: center;
 }
 
 .zotero-tag-sort-all-empty {

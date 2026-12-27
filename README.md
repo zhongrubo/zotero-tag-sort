@@ -81,7 +81,7 @@ hit area, `col-resize` cursor). Dragging changes the two adjacent columns only, 
 total width fixed, and persists the resulting proportions for the next time the page opens.
 
 点击列头可按标签名称或文献数量排序，再次点击切换方向；点击「序号」恢复标签栏当前排序。
-文献数量列的表头与数字居中对齐，总览页同样使用浅灰 / 白色斑马纹背景。
+三列的表头与单元格内容全部居中对齐（序号、标签名称、文献数量），总览页同样使用浅灰 / 白色斑马纹背景。
 
 The **Show all** button to the right of Sort and Clear opens an all-tags overview in the
 item-list area. The page matches that area's size and follows its width and height. It shows
@@ -225,8 +225,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.5.1
-git push origin v1.5.1
+git tag v1.5.2
+git push origin v1.5.2
 ```
 
 ---
