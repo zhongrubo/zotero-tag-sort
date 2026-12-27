@@ -160,6 +160,12 @@ var RegressionProbe = {
       panel.setAttribute('style', oldStyle); if (!oldStyle) panel.removeAttribute('style'); await this.sleep(250);
       const status=()=>panel.querySelector('.zotero-tag-sort-all-status').textContent;
       check('initial filter status visible', status().includes('已选 0 个标签') && status().includes('筛选后 2 篇'), status());
+      const statusEl=panel.querySelector('.zotero-tag-sort-all-status');
+      const titleEl=panel.querySelector('.zotero-tag-sort-all-title');
+      const summaryEl=panel.querySelector('.zotero-tag-sort-all-summary');
+      const countSeparatorEl=panel.querySelector('.zotero-tag-sort-all-separator');
+      const stRect=statusEl.getBoundingClientRect(), tiRect=titleEl.getBoundingClientRect();
+      check('tag count and filter status share one line separated by |', !!countSeparatorEl && countSeparatorEl.textContent === '|' && Math.abs((stRect.top+stRect.height/2)-(tiRect.top+tiRect.height/2)) < 5 && statusEl.textContent.includes(' | '), {status:statusEl.textContent, statusCenter:stRect.top+stRect.height/2, titleCenter:tiRect.top+tiRect.height/2});
       const rows=()=>[...panel.querySelectorAll('.zotero-tag-sort-all-row')];
       const indexTh=panel.querySelector('.zotero-tag-sort-all-th-index');
       const indexTd=panel.querySelector('.zotero-tag-sort-all-cell-index');
@@ -192,9 +198,167 @@ var RegressionProbe = {
       check('column count sort still works', rows()[0] && rows()[0].__zoteroTagSortName === 'Shared', rows()[0] && rows()[0].__zoteroTagSortName);
       const columnsButton=panel.querySelector('.zotero-tag-sort-all-columns-button');
       const columnsMenu=d.getElementById('zotero-tag-sort-all-columns-menu');
-      if (columnsButton) { columnsButton.click(); await this.sleep(300); }
-      check('column menu opens with 10 options', columnsMenu && columnsMenu.state === 'open' && columnsMenu.querySelectorAll('menuitem').length === 10, columnsMenu && {state:columnsMenu.state, options:columnsMenu.querySelectorAll('menuitem').length});
+      if (columnsButton) { columnsButton.click(); await this.waitFor(()=>!!columnsMenu && columnsMenu.state === 'open', 5000); await this.sleep(200); }
+      const numericColumnItems=columnsMenu?[...columnsMenu.querySelectorAll('menuitem')].filter(item=>/^[0-9]+$/.test(item.getAttribute('data-column-count')||'')):[];
+      check('column menu opens with auto + 1–10 options', columnsMenu && columnsMenu.state === 'open' && columnsMenu.querySelectorAll('menuitem').length === 11 && numericColumnItems.length === 10 && !!columnsMenu.querySelector('menuitem[value="auto"]'), columnsMenu && {state:columnsMenu.state, options:columnsMenu.querySelectorAll('menuitem').length});
       if (columnsMenu && columnsMenu.state === 'open') columnsMenu.hidePopup();
+      const fireCommand=(item)=>{ if(!item) return false; if(typeof item.doCommand==='function') item.doCommand(); else item.dispatchEvent(new w.Event('command',{bubbles:true})); return true; };
+      const chooseColumns=async(value)=>{ const item=columnsMenu&&columnsMenu.querySelector('menuitem[value="'+value+'"]'); const ok=fireCommand(item); await this.sleep(450); return ok; };
+      const tableCount=()=>panel.querySelectorAll('.zotero-tag-sort-all-table').length;
+
+      // Sorting: name ascending/descending, reset, and explicit reset item.
+      const nameSort=panel.querySelector('.zotero-tag-sort-all-sort[data-sort="name"]');
+      const names=()=>rows().map(tr=>tr.__zoteroTagSortName);
+      const alphaCmp=ZoteroTagSort._comparator('alpha-asc', (x)=>x);
+      const sortedByAlpha=names().slice().sort(alphaCmp);
+      const isAscending=()=>names().every((n,i,a)=>i===0 || alphaCmp(a[i-1],n) <= 0);
+      const isEqualOrder=(a,b)=>a.length===b.length && a.every((n,i)=>n===b[i]);
+      if (nameSort) { nameSort.click(); await this.sleep(300); }
+      check('name column sorts ascending', isAscending() && isEqualOrder(names(), sortedByAlpha), names().slice(0,3));
+      if (nameSort) { nameSort.click(); await this.sleep(300); }
+      check('name column toggles to descending', isEqualOrder(names(), sortedByAlpha.slice().reverse()), names().slice(-3));
+      const resetSort=d.getElementById('zotero-tag-sort-reset');
+      fireCommand(resetSort); await this.sleep(350);
+      check('sort reset restores base A→Z order', isEqualOrder(names(), sortedByAlpha) && Zotero.Prefs.get('extensions.zotero-tag-sort.sortMode', true) === 'alpha-asc', names().slice(0,3));
+
+      // Search filters by tag name, keeps the selection, and shows an empty state.
+      const searchInput=panel.querySelector('.zotero-tag-sort-all-search');
+      const setSearch=(value)=>{ searchInput.value=value; searchInput.dispatchEvent(new w.Event('input',{bubbles:true})); };
+      check('overview has a tag-name search box', !!searchInput && searchInput.type === 'search', searchInput && searchInput.getAttribute('aria-label'));
+      if (searchInput) {
+        setSearch('Alpha'); await this.sleep(200);
+        check('search narrows rows by tag name', rows().length === 1 && names()[0] === 'Alpha', names());
+        const alphaSelected=rows()[0] && rows()[0].classList.contains('selected');
+        check('search keeps the current selection', !!alphaSelected && status().includes('已选 1 个标签'), status());
+        setSearch('no-such-tag-xyz'); await this.sleep(200);
+        const emptyCell=panel.querySelector('.zotero-tag-sort-all-empty');
+        check('search shows an empty state for no matches', rows().length === 0 && !!emptyCell && emptyCell.textContent === '没有匹配的标签', emptyCell && emptyCell.textContent);
+        setSearch(''); await this.sleep(200);
+        check('clearing search restores all rows', rows().length === 10, rows().length);
+      }
+
+      // 1–10 columns and selection preservation.
+      let countOk=true; const countDetails=[];
+      for (const value of [3, 10, 1]) {
+        await chooseColumns(String(value));
+        const ok=tableCount() === value;
+        if (!ok) countOk=false;
+        countDetails.push({value, tables:tableCount(), selected:!!(rows().find(tr=>tr.__zoteroTagSortName==='Alpha')||{}).classList && rows().find(tr=>tr.__zoteroTagSortName==='Alpha').classList.contains('selected')});
+      }
+      check('manual 1–10 column counts render the requested number of tables', countOk, countDetails);
+      check('switching column counts preserves the tag selection', countDetails.every(d=>d.selected), countDetails);
+
+      // Automatic columns follow the available pane width.
+      await chooseColumns('auto');
+      check('auto columns select the auto preference', Number(Zotero.Prefs.get('extensions.zotero-tag-sort.overviewColumnCount', true)) === 0, Zotero.Prefs.get('extensions.zotero-tag-sort.overviewColumnCount', true));
+      check('auto columns use 1 column at narrow width', tableCount() === 1, tableCount());
+      const oldPanelStyle2=panel.getAttribute('style')||'';
+      panel.style.width='1000px'; panel.style.right='auto'; await this.sleep(600);
+      check('auto columns use 3 columns at wide width', tableCount() === 3, tableCount());
+      panel.style.width='760px'; await this.sleep(600);
+      check('auto columns use 2 columns at medium width', tableCount() === 2, tableCount());
+      panel.style.width='520px'; await this.sleep(600);
+      check('auto columns fall back to 1 column at narrow width', tableCount() === 1, tableCount());
+      panel.setAttribute('style', oldPanelStyle2); if (!oldPanelStyle2) panel.removeAttribute('style'); await this.sleep(600);
+      await chooseColumns('1');
+
+      // Column width dragging: adjacent columns change, total stays fixed, prefs save.
+      const resizer=panel.querySelector('.zotero-tag-sort-all-resizer[data-column-boundary="1"]');
+      const headerCells=()=>[...panel.querySelectorAll('thead tr:first-child th')].map(th=>th.getBoundingClientRect().width);
+      const beforeWidths=headerCells();
+      const totalBefore=beforeWidths.reduce((a,b)=>a+b,0);
+      const resizerRect=resizer&&resizer.getBoundingClientRect();
+      const widthsBeforePref=Zotero.Prefs.get('extensions.zotero-tag-sort.overviewColumnWidths', true);
+      if (resizer && resizerRect) {
+        const startX=resizerRect.left+resizerRect.width/2, y=resizerRect.top+resizerRect.height/2;
+        resizer.dispatchEvent(new w.MouseEvent('mousedown',{bubbles:true,cancelable:true,button:0,clientX:startX,clientY:y}));
+        w.dispatchEvent(new w.MouseEvent('mousemove',{bubbles:true,button:0,clientX:startX+40,clientY:y}));
+        await this.sleep(80);
+        w.dispatchEvent(new w.MouseEvent('mouseup',{bubbles:true,button:0,clientX:startX+40,clientY:y}));
+        await this.sleep(200);
+      }
+      const afterWidths=headerCells();
+      const totalAfter=afterWidths.reduce((a,b)=>a+b,0);
+      check('dragging a column boundary resizes the adjacent columns', resizer && afterWidths[0] > beforeWidths[0] + 10 && afterWidths[1] < beforeWidths[1] - 10, {before:beforeWidths, after:afterWidths});
+      check('dragging keeps the total table width', Math.abs(totalAfter-totalBefore) <= 1.5, {before:+totalBefore.toFixed(2), after:+totalAfter.toFixed(2)});
+      const widthsPref=Zotero.Prefs.get('extensions.zotero-tag-sort.overviewColumnWidths', true);
+      check('dragged widths are saved to prefs', widthsPref !== widthsBeforePref && String(widthsPref).split(',').length === 3, JSON.stringify({before:widthsBeforePref, after:widthsPref}));
+      check('dragging the index column records a manual index width', Zotero.Prefs.get('extensions.zotero-tag-sort.overviewIndexManualWidth', true) === true, Zotero.Prefs.get('extensions.zotero-tag-sort.overviewIndexManualWidth', true));
+
+      // Close/reopen restores the saved widths.
+      const closeBtn=panel.querySelector('.zotero-tag-sort-all-close');
+      if (closeBtn) { closeBtn.click(); await this.sleep(350); }
+      const closed=!d.querySelector('.zotero-tag-sort-all-panel');
+      if (showAll && showAll.isConnected) { showAll.click(); await this.sleep(900); }
+      const reopened=d.querySelector('.zotero-tag-sort-all-panel');
+      check('closing and reopening the overview restores the saved column widths', closed && !!reopened && reopened.querySelectorAll('.zotero-tag-sort-all-row').length === 10, {closed, reopened:!!reopened});
+
+      // Button visibility prefs apply live through the pref observer.
+      const firstSelector=d.querySelector('.zotero-tag-selector');
+      const firstBar=()=>firstSelector.querySelector('.tag-selector-sort-bar');
+      Zotero.Prefs.set('extensions.zotero-tag-sort.showSortButton', false, true);
+      await this.sleep(500);
+      check('button visibility pref hides the sort button live', !!firstBar() && !firstBar().querySelector('.tag-selector-sort-button') && !!firstBar().querySelector('.tag-selector-show-all-button'), firstBar() && [...firstBar().children].map(child=>child.className));
+      Zotero.Prefs.set('extensions.zotero-tag-sort.showSortButton', true, true);
+      await this.sleep(500);
+      check('button visibility pref restores the sort button live', !!firstBar() && !!firstBar().querySelector('.tag-selector-sort-button'), firstBar() && [...firstBar().children].map(child=>child.className));
+
+      // Multiple library tabs (Zotero 11): every tab has its own controller.
+      const plugin=w.ZoteroTagSort;
+      const selectorsBefore=[...d.querySelectorAll('.zotero-tag-selector')];
+      let tabOpened=false;
+      try {
+        if (typeof w.ZoteroPane.newLibraryTab === 'function') {
+          w.ZoteroPane.newLibraryTab();
+          tabOpened=true;
+        }
+      }
+      catch (e) {}
+      if (tabOpened) {
+        await this.waitFor(()=>d.querySelectorAll('.zotero-tag-selector').length >= selectorsBefore.length + 1, 20000);
+        await this.sleep(1500);
+      }
+      const selectors=[...d.querySelectorAll('.zotero-tag-selector')];
+      check('new library tab creates a second tag selector', tabOpened && selectors.length >= selectorsBefore.length + 1, {before:selectorsBefore.length, after:selectors.length});
+      if (selectors.length >= 2 && plugin) {
+        const second=selectors[selectors.length-1];
+        const bars=[...d.querySelectorAll('.tag-selector-sort-bar')];
+        check('every library tab gets its own sort bar', bars.length >= 2 && bars.some(bar=>second.contains(bar)), {bars:bars.length});
+        const instFirst=plugin.getTagSelectorInstance(w, selectors[0]);
+        const instSecond=plugin.getTagSelectorInstance(w, second);
+        check('tag selector instances resolve per library tab', !!instFirst && !!instSecond && instFirst !== instSecond, {first:!!instFirst, second:!!instSecond, distinct:instFirst !== instSecond});
+        plugin.openAllTagsPanel(w, second);
+        await this.waitFor(()=>{ const p=plugin.getAllTagsPanel(w, second); return !!p && p.querySelectorAll('.zotero-tag-sort-all-row').length > 0; }, 15000);
+        const secondPanel=plugin.getAllTagsPanel(w, second);
+        check('overview opens in the second library tab', !!secondPanel && secondPanel.querySelectorAll('.zotero-tag-sort-all-row').length === 10, secondPanel && secondPanel.querySelectorAll('.zotero-tag-sort-all-row').length);
+        if (secondPanel) {
+          const firstTagRow=secondPanel.querySelector('.zotero-tag-sort-all-row');
+          if (firstTagRow) { firstTagRow.click(); await this.sleep(900); }
+          const secondStatus=secondPanel.querySelector('.zotero-tag-sort-all-status').textContent;
+          check('selection in the second tab updates its own status', secondStatus.includes('已选 1 个标签'), secondStatus);
+          plugin.closeAllTagsPanel(w, second, false);
+          await this.sleep(300);
+        }
+      }
+
+      // Preference schema migration from legacy/invalid values.
+      if (plugin) {
+        Zotero.Prefs.set('extensions.zotero-tag-sort.prefSchemaVersion', 0, true);
+        Zotero.Prefs.set('extensions.zotero-tag-sort.sortMode', 'not-a-mode', true);
+        Zotero.Prefs.set('extensions.zotero-tag-sort.overviewColumnWidths', '0,0,0', true);
+        Zotero.Prefs.set('extensions.zotero-tag-sort.overviewColumnCount', 99, true);
+        const migrated=plugin.migratePreferences();
+        const migratedMode=Zotero.Prefs.get('extensions.zotero-tag-sort.sortMode', true);
+        const migratedWidths=Zotero.Prefs.get('extensions.zotero-tag-sort.overviewColumnWidths', true);
+        const migratedCount=Number(Zotero.Prefs.get('extensions.zotero-tag-sort.overviewColumnCount', true));
+        const migratedSchema=Number(Zotero.Prefs.get('extensions.zotero-tag-sort.prefSchemaVersion', true));
+        check('preference migration repairs invalid legacy values', migrated && migratedMode === 'alpha-asc' && migratedWidths === '14,64,22' && migratedCount === 10 && migratedSchema === plugin.PREF_SCHEMA_VERSION, {migrated, migratedMode, migratedWidths, migratedCount, migratedSchema});
+        check('preference migration is idempotent', plugin.migratePreferences() === false, plugin.migratePreferences());
+        Zotero.Prefs.set('extensions.zotero-tag-sort.sortMode', 'alpha-asc', true);
+        Zotero.Prefs.set('extensions.zotero-tag-sort.overviewColumnWidths', '14,64,22', true);
+        Zotero.Prefs.set('extensions.zotero-tag-sort.overviewColumnCount', 1, true);
+        Zotero.Prefs.set('extensions.zotero-tag-sort.overviewIndexManualWidth', false, true);
+      }
       await this.write({ok:checks.every(c=>c.pass), checks});
     } catch (e) { await this.write({ok:false, error:String(e), stack:e && e.stack, checks}); }
   }

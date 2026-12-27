@@ -23,8 +23,8 @@
 						<html:option value="length-desc">名称长度 长 → 短</html:option>
 					</html:select>
 					<html:p class="zts-hint">
-						默认排序会保存；也可以随时使用标签列表上方的「排序」菜单切换。
-						The default order is saved; the Sort menu above the tag list still works as before.
+						默认排序会保存，并作为标签栏与总览页的基础排序；也可以随时使用标签列表上方的「排序」菜单切换。
+						The default order is saved and used as the base order for the tag bar and overview. The Sort menu above the tag list switches it at any time.
 					</html:p>
 				</html:div>
 			</html:div>
@@ -39,15 +39,93 @@
 					The layout switch takes effect after restarting Zotero.
 				</html:p>
 			</html:div>
+		</html:section>
+
+		<html:section class="zts-card">
+			<html:h2 class="zts-card-title">最大化页 / Overview</html:h2>
+
+			<html:div class="zts-row">
+				<html:label class="zts-label" for="zts-pref-column-count">默认分栏</html:label>
+				<html:div class="zts-control">
+					<html:select id="zts-pref-column-count">
+						<html:option value="0">自动（按宽度 1–3 栏）</html:option>
+						<html:option value="1">1 栏</html:option>
+						<html:option value="2">2 栏</html:option>
+						<html:option value="3">3 栏</html:option>
+						<html:option value="4">4 栏</html:option>
+						<html:option value="5">5 栏</html:option>
+						<html:option value="6">6 栏</html:option>
+						<html:option value="7">7 栏</html:option>
+						<html:option value="8">8 栏</html:option>
+						<html:option value="9">9 栏</html:option>
+						<html:option value="10">10 栏</html:option>
+					</html:select>
+					<html:p class="zts-hint">
+						自动模式在总览页宽度达到 700px / 1000px 时显示 2 / 3 栏。
+						Auto shows 2 or 3 columns when the overview is at least 700px or 1000px wide.
+					</html:p>
+				</html:div>
+			</html:div>
+
+			<html:div class="zts-row zts-row-check">
+				<html:label class="zts-check" for="zts-pref-index-auto">
+					<html:input type="checkbox" id="zts-pref-index-auto"/>
+					<html:span>自动适配序号列宽</html:span>
+				</html:label>
+				<html:p class="zts-hint">
+					开启后序号列按位数自动取宽（1 / 2 / 3 位约 34 / 40 / 48px）；手动拖动序号列会自动切到手动宽度，并保留手动宽度。
+					When on, the index column fits its digits (about 34 / 40 / 48px). Dragging the index column switches to and keeps a manual width.
+				</html:p>
+			</html:div>
 
 			<html:div class="zts-row zts-row-reset">
+				<html:button type="button" id="zts-reset-column-widths" class="zts-button">
+					恢复默认列宽
+				</html:button>
 				<html:button type="button" id="zts-reset-overview-layout" class="zts-button">
 					恢复总览页默认布局
 				</html:button>
 				<html:p class="zts-hint">
-					恢复默认列宽、自动序号宽度和 1 栏显示；重新打开最大化页后生效。
-					Restore default column widths, automatic index sizing, and one-column layout;
-					reopen the maximized page to apply.
+					「恢复默认列宽」只重置三列比例（14 / 64 / 22）并恢复自动序号宽度；
+					「恢复总览页默认布局」另外把分栏恢复为 1 栏。重新打开最大化页后生效。
+					Restore default column widths resets the three proportions and auto index sizing;
+					restore default overview layout also resets the column count to 1. Reopen the page to apply.
+				</html:p>
+			</html:div>
+		</html:section>
+
+		<html:section class="zts-card">
+			<html:h2 class="zts-card-title">按钮显示 / Buttons</html:h2>
+			<html:p class="zts-hint">
+				控制标签列表上方排序栏中的按钮（按钮隐藏后对应操作仍可通过菜单或重新开启此设置使用）。
+				Choose which buttons appear in the tag bar. Hidden actions can be restored here.
+			</html:p>
+			<html:div class="zts-row zts-row-buttons">
+				<html:label class="zts-check" for="zts-pref-show-sort">
+					<html:input type="checkbox" id="zts-pref-show-sort"/>
+					<html:span>排序</html:span>
+				</html:label>
+				<html:label class="zts-check" for="zts-pref-show-clear">
+					<html:input type="checkbox" id="zts-pref-show-clear"/>
+					<html:span>取消选择</html:span>
+				</html:label>
+				<html:label class="zts-check" for="zts-pref-show-show-all">
+					<html:input type="checkbox" id="zts-pref-show-show-all"/>
+					<html:span>最大化</html:span>
+				</html:label>
+			</html:div>
+		</html:section>
+
+		<html:section class="zts-card">
+			<html:h2 class="zts-card-title">诊断信息 / Diagnostics</html:h2>
+			<html:pre id="zts-diagnostics" class="zts-diagnostics" aria-live="polite"></html:pre>
+			<html:div class="zts-row zts-row-reset">
+				<html:button type="button" id="zts-refresh-diagnostics" class="zts-button">
+					刷新诊断信息
+				</html:button>
+				<html:p class="zts-hint">
+					包含插件与 Zotero 版本、偏好版本、当前排序与分栏设置，方便排查兼容问题。
+					Shows plugin/Zotero versions, preference schema, sort and column settings for troubleshooting.
 				</html:p>
 			</html:div>
 		</html:section>
