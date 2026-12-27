@@ -1,6 +1,6 @@
 /* Zotero Tag Sort - main logic (Zotero 7+)
  *
- * Adds a sort dropdown above the tag selector and a clean, framed,
+ * Adds a sort dropdown above the tag selector and a clean, zebra-striped,
  * table-like (single-column) layout for tag items, while preserving
  * all native tag filtering behavior.
  *
@@ -436,7 +436,7 @@ var ZoteroTagSort = {
 					try {
 						// Find the TagList component in the returned tree whenever
 						// possible, so layout still works if a module path changes.
-						self.ensureLayoutPatchedFromElement(el);
+						self.ensureLayoutPatchedFromElement(el, React);
 						if (el && el.props) {
 							// Zotero 7–10 put `tags` on the returned TagSelector
 							// element; Zotero 11 returns a plain <div> whose
@@ -470,7 +470,7 @@ var ZoteroTagSort = {
 				const TagList = this.getTagListClass(window);
 				if (this.isTagListClass(TagList)
 						&& !TagList.prototype.__zoteroTagSortLayoutPatched) {
-					this.applyLayoutPatch(TagList);
+					this.applyLayoutPatch(TagList, this.getReact(window));
 					TagList.prototype.__zoteroTagSortLayoutPatched = true;
 					this.log("Layout patch applied via require");
 				}
@@ -498,7 +498,7 @@ var ZoteroTagSort = {
 		}
 	},
 
-	applyLayoutPatch(TagList) {
+	applyLayoutPatch(TagList, React) {
 		const originalUpdatePositions = TagList.prototype.updatePositions;
 		const originalRender = TagList.prototype.render;
 		const originalComponentDidMount = TagList.prototype.componentDidMount;
@@ -536,6 +536,30 @@ var ZoteroTagSort = {
 		//    positions.
 		TagList.prototype.render = function () {
 			const inst = this;
+			// Add a deterministic row-parity class in renderTag (rather than
+			// using CSS :nth-child) so the zebra pattern never flips when the
+			// virtualized list is windowed or scrolled.
+			if (React && typeof React.cloneElement === "function") {
+				if (!inst.__zoteroTagSortOriginalRenderTag) {
+					inst.__zoteroTagSortOriginalRenderTag = inst.renderTag;
+				}
+				const originalRenderTag = inst.__zoteroTagSortOriginalRenderTag;
+				inst.renderTag = (args) => {
+					const tagEl = originalRenderTag.call(inst, args);
+					if (!TagList.prototype.__zoteroTagSortLayoutPatched
+							|| !tagEl || !tagEl.props) {
+						return tagEl;
+					}
+					const stripeClass = args.index % 2 === 0
+						? "zotero-tag-sort-row-even"
+						: "zotero-tag-sort-row-odd";
+					let className = tagEl.props.className || "";
+					if (className.indexOf(stripeClass) === -1) {
+						className = (className ? className + " " : "") + stripeClass;
+					}
+					return React.cloneElement(tagEl, { className });
+				};
+			}
 			inst.cellSizeAndPositionGetter = ({ index }) => {
 				const tagPaddingTopBottom = inst.props.uiDensity === "comfortable" ? 2 : 1;
 				const panePaddingTop = 9;
@@ -554,7 +578,7 @@ var ZoteroTagSort = {
 				const paneWidth = Number.isFinite(inst.props.width) ? inst.props.width : 200;
 				// Match the selected collection row's 8px side margins (for
 				// example the rounded highlight behind "My Library"). The
-				// scrollbar is omitted here so the tag wireframe shares the
+				// scrollbar is omitted here so the tag row shares the
 				// same left/right baseline as the buttons and collection rows.
 				const rowWidth = Math.max(paneWidth - 16, 50);
 
@@ -616,15 +640,15 @@ var ZoteroTagSort = {
 	// safest cross-version route: Zotero 11 moved TagList below an additional
 	// <div>, so checking only el.type (as older versions did) is no longer
 	// enough. It also keeps layout working if a module path changes.
-	patchTagListFromElement(element) {
+	patchTagListFromElement(element, React) {
 		if (!element || typeof element !== "object") return false;
 		if (Array.isArray(element)) {
-			return element.some((child) => this.patchTagListFromElement(child));
+			return element.some((child) => this.patchTagListFromElement(child, React));
 		}
 		if (element.type && this.isTagListClass(element.type)) {
 			if (!element.type.prototype.__zoteroTagSortLayoutPatched) {
 				try {
-					this.applyLayoutPatch(element.type);
+					this.applyLayoutPatch(element.type, React);
 					element.type.prototype.__zoteroTagSortLayoutPatched = true;
 					this.log("Layout patch applied via rendered elements");
 				}
@@ -635,7 +659,7 @@ var ZoteroTagSort = {
 			return true;
 		}
 		if (element.props && element.props.children !== undefined) {
-			return this.patchTagListFromElement(element.props.children);
+			return this.patchTagListFromElement(element.props.children, React);
 		}
 		return false;
 	},
@@ -643,9 +667,9 @@ var ZoteroTagSort = {
 	// Legacy fallback for Zotero 7–10: the container render returns a
 	// presentational TagSelector element without children. Wrap its render once
 	// to inspect the elements it returns (which contain the TagList element).
-	ensureLayoutPatchedFromElement(element) {
+	ensureLayoutPatchedFromElement(element, React) {
 		if (!this.isTableLayoutEnabled()) return;
-		if (this.patchTagListFromElement(element)) return;
+		if (this.patchTagListFromElement(element, React)) return;
 		const Type = element && element.type;
 		if (typeof Type !== "function" || !Type.prototype
 				|| typeof Type.prototype.render !== "function"
@@ -658,7 +682,7 @@ var ZoteroTagSort = {
 		const wrappedRender = function () {
 			const selEl = originalRender.call(this);
 			try {
-				self.ensureLayoutPatchedFromElement(selEl);
+				self.ensureLayoutPatchedFromElement(selEl, React);
 			}
 			catch (e) {
 				self.logError(e);
@@ -912,7 +936,7 @@ var ZoteroTagSort = {
 
 	// The table rows and the selected collection row (e.g. "My Library") are
 	// inset 8px on both sides of the sidebar. Match those insets in the sort bar
-	// so its two buttons, the tag wireframes, and the selected row all share the
+	// so its two buttons, the tag rows, and the selected row all share the
 	// same left/right baseline.
 	getSortBarInsets() {
 		return {

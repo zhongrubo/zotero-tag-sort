@@ -3,6 +3,19 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.2.0] - 2026-12-27
+
+### 新增 / Added
+
+- 将标签线框替换为浅灰色与白色交替的斑马纹背景。奇偶色按标签在排序后列表中的
+  索引稳定分配，虚拟化列表滚动时条纹不会跳变；选中标签保留 Zotero 原生选中样式。
+  Replaced the tag wireframe with alternating light-gray/white zebra rows, keyed to the
+  sorted tag index so the pattern stays stable while scrolling. Selected tags keep their
+  native selected style.
+- 斑马纹沿用侧边栏左右对齐基线，并适配深色模式的深灰交替色。
+  The stripes keep the sidebar's left/right alignment and use a dark neutral palette in
+  dark mode.
+
 ## [1.1.2] - 2026-12-27
 
 ### 修复 / Fixed
@@ -81,6 +94,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.2.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.0.2...v1.1.0

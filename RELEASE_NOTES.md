@@ -1,8 +1,8 @@
-# 🏷️ Zotero Tag Sort v1.1.2
+# 🏷️ Zotero Tag Sort v1.2.0
 
-> 给 Zotero 左侧边栏的**标签筛选器**加上排序、线框与整洁排版的开源插件，完整保留原生筛选。
+> 给 Zotero 左侧边栏的**标签筛选器**加上排序、斑马纹与整洁排版的开源插件，完整保留原生筛选。
 >
-> An open-source plugin that adds sorting, wireframes and a clean layout to the Zotero tag selector — while keeping native filtering intact.
+> An open-source plugin that adds sorting, zebra striping and a clean layout to the Zotero tag selector — while keeping native filtering intact.
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Zotero](https://img.shields.io/badge/Zotero-7%2B-red.svg)](https://www.zotero.org/)
@@ -10,9 +10,10 @@
 
 ---
 
-## 🆕 v1.1.2 更新 / What's new
+## 🆕 v1.2.0 更新 / What's new
 
-- **侧边栏左右对齐**：排序按钮、取消选择按钮和标签线框的左右边缘，与选中的「我的文库」灰色圆角矩形左右对齐。
+- **斑马纹标签背景**：用浅灰色与白色交替的整行背景替换原有标签线框，选中时保留原生选中样式。
+- **侧边栏左右对齐**：排序按钮、取消选择按钮和标签行的左右边缘，与选中的「我的文库」灰色圆角矩形左右对齐。
 - **正式支持 Zotero 11.0**：适配 Zotero 11 不再把标签选择器组件挂载到 `Zotero.TagSelector`
   的改动，排序、单列表格化布局、取消选择与原生筛选全部恢复正常。
 - **支持 Zotero 11 多文库标签页**：每个文库视图独立注入排序栏、菜单与取消选择按钮。
@@ -31,9 +32,9 @@ and safer cleanup when windows or the plugin close.
 <details>
 <summary>图片说明 / Caption</summary>
 
-排序栏（左侧「排序」+ 右侧「取消选择」两个圆角框），下方为单列、左对齐、带浅色线框的标签列表。
+排序栏（左侧「排序」+ 右侧「取消选择」两个圆角框），下方为单列、左对齐、斑马纹背景的标签列表。
 
-The sort bar (sort + clear-selection boxes) above the single-column, framed tag list.
+The sort bar (sort + clear-selection boxes) above the single-column, zebra-striped tag list.
 
 </details>
 
@@ -44,8 +45,8 @@ The sort bar (sort + clear-selection boxes) above the single-column, framed tag 
 ### 🔽 排序下拉菜单 / Sort dropdown
 按「添加时间 / 首字母 / 名称长度」三种维度排序，每种均支持双向；选择后**实时重排**并持久保存。
 
-### 🏷️ 标签线框 / Tag wireframes
-每个标签加上柔和的浅色线框，自动适配浅色 / 深色主题，密集排列也不易混淆。
+### 🏷️ 斑马纹标签 / Zebra-striped tags
+标签行改为浅灰色与白色交替的斑马纹背景，自动适配浅色 / 深色主题；选中标签保留原生选中样式。
 
 ### 📐 表格化布局 / Table-like layout
 标签改为单列、左对齐、行高与宽度统一，不再因名称长短而参差不齐。

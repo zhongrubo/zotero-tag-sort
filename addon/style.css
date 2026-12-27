@@ -85,12 +85,21 @@
 
 /* ---------------- Tag items ---------------- */
 
-/* Soft wireframe around every tag. An inset box-shadow reads visually as a
- * 1px border but never changes the tag's measured size, so text is never
- * clipped and the layout stays stable. It follows border-radius and adapts
- * to the theme via --color-border. */
-.tag-selector-item {
-	box-shadow: inset 0 0 0 1px var(--color-border);
+/* Zebra-striped tag rows (replaces the old wireframe). JS assigns the parity
+ * class from the tag's index, so the pattern stays stable when the
+ * virtualized list is windowed or scrolled. */
+#zotero-tag-selector,
+.zotero-tag-selector {
+	--zotero-tag-sort-zebra-even: #ffffff;
+	--zotero-tag-sort-zebra-odd: #f3f3f3;
+}
+
+@media (prefers-color-scheme: dark) {
+	#zotero-tag-selector,
+	.zotero-tag-selector {
+		--zotero-tag-sort-zebra-even: #2b2b2e;
+		--zotero-tag-sort-zebra-odd: #353538;
+	}
 }
 
 /* Single-column, table-like list: each tag occupies one full-width,
@@ -105,6 +114,25 @@
 	display: block;
 	text-align: left;
 }
+
+#zotero-tag-selector.zotero-tag-sort-table .tag-selector-item.zotero-tag-sort-row-even:not(.selected),
+.zotero-tag-selector.zotero-tag-sort-table .tag-selector-item.zotero-tag-sort-row-even:not(.selected) {
+	background-color: var(--zotero-tag-sort-zebra-even);
+}
+
+#zotero-tag-selector.zotero-tag-sort-table .tag-selector-item.zotero-tag-sort-row-odd:not(.selected),
+.zotero-tag-selector.zotero-tag-sort-table .tag-selector-item.zotero-tag-sort-row-odd:not(.selected) {
+	background-color: var(--zotero-tag-sort-zebra-odd);
+}
+
+/* Keep Zotero's hover feedback visible on top of the stripes. */
+#zotero-tag-selector.zotero-tag-sort-table .tag-selector-item.zotero-tag-sort-row-even:not(.selected):hover,
+.zotero-tag-selector.zotero-tag-sort-table .tag-selector-item.zotero-tag-sort-row-even:not(.selected):hover,
+#zotero-tag-selector.zotero-tag-sort-table .tag-selector-item.zotero-tag-sort-row-odd:not(.selected):hover,
+.zotero-tag-selector.zotero-tag-sort-table .tag-selector-item.zotero-tag-sort-row-odd:not(.selected):hover {
+	background-color: var(--fill-quinary);
+}
+
 /* ---------------- Deselect (clear selection) button ---------------- */
 
 .tag-selector-deselect-button {

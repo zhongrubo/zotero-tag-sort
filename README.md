@@ -7,7 +7,7 @@
 给 Zotero 左侧边栏「标签筛选器」增加**排序下拉菜单**与**整洁表格化排版**的开源插件，
 在完整保留原生筛选功能（勾选标签过滤文献）的前提下，提升标签的视觉区分度与排序管理体验。
 
-An open-source Zotero plugin that adds a **sort dropdown** and a **clean, framed, table-like
+An open-source Zotero plugin that adds a **sort dropdown** and a **clean, zebra-striped, table-like
 layout** to the left-sidebar tag selector — while fully preserving native filtering (checking a
 tag still filters items exactly as before).
 
@@ -15,14 +15,16 @@ tag still filters items exactly as before).
 
 ## 功能特性 / Features
 
-### 1. 标签线框 / Tag wireframes
+### 1. 斑马纹标签 / Zebra-striped tags
 
-为每个标签项添加柔和的浅色线框（1px 内阴影，视觉等同边框）。颜色使用 Zotero 的
-`--color-border` 设计令牌，自动适配浅色 / 深色主题，且不改变标签的测量尺寸（不会裁切文字）。
+去掉标签线框，改为**浅灰色与白色交替**的整行斑马纹背景（浅色主题为 `#f3f3f3` / `#ffffff`，
+深色主题使用深灰交替色）。奇偶色按标签在排序后列表中的索引稳定分配，虚拟化列表滚动时
+条纹不会跳变；选中标签保留 Zotero 原生选中样式，悬停反馈也保留。
 
-Each tag gets a soft light wireframe (a 1px inset hairline that reads as a border). It uses the
-`--color-border` design token, adapts to light/dark mode, and never shifts the tag's measured
-size (no text clipping).
+The tag wireframe is replaced by alternating light-gray and white full-row zebra stripes
+(`#f3f3f3` / `#ffffff` in light mode, with dark neutral stripes in dark mode). The parity
+follows the sorted tag index, so it stays stable while scrolling a virtualized list; selected
+tags keep Zotero's native selected style and hover feedback.
 
 ### 2. 排序下拉菜单 / Sort dropdown
 
@@ -146,7 +148,7 @@ addon/
   manifest.json              # 插件清单（含版本、兼容范围、update_url）
   bootstrap.js               # Zotero 7+ 引导入口
   prefs.js                   # 默认偏好
-  style.css                  # 线框 / 排序条 / 表格化样式
+  style.css                  # 斑马纹 / 排序条 / 表格化样式
   content/
     zotero-tag-sort.js       # 核心逻辑（注入 UI + 补丁 + 排序）
   LICENSE                    # AGPL-3.0
@@ -179,8 +181,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.1.2
-git push origin v1.1.2
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 ---
