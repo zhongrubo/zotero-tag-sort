@@ -20,10 +20,9 @@
 	align-items: center;
 	gap: 8px;
 	min-height: 32px;
-	/* JS refines the right inset for the platform scrollbar width so the
-	 * two buttons line up with the tag wireframe edges (left 8px; right
-	 * 10px + scrollbar width). */
-	padding: 3px 16px 3px 8px;
+	/* Match the selected collection row: 8px inset on both sides. JS keeps
+	 * these in sync with the tag row width. */
+	padding: 3px 8px;
 	overflow: hidden;
 	border-bottom: var(--material-panedivider);
 	background-color: transparent;
@@ -102,7 +101,7 @@
 #zotero-tag-selector.zotero-tag-sort-table .tag-selector-item,
 .zotero-tag-selector.zotero-tag-sort-table .tag-selector-item {
 	width: auto;
-	right: 14px;
+	right: 8px;
 	display: block;
 	text-align: left;
 }

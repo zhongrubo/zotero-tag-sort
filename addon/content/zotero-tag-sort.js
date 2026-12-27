@@ -552,7 +552,11 @@ var ZoteroTagSort = {
 				inst.scrollbarWidth = scrollbarWidth;
 
 				const paneWidth = Number.isFinite(inst.props.width) ? inst.props.width : 200;
-				const rowWidth = Math.max(paneWidth - 18 - scrollbarWidth, 50);
+				// Match the selected collection row's 8px side margins (for
+				// example the rounded highlight behind "My Library"). The
+				// scrollbar is omitted here so the tag wireframe shares the
+				// same left/right baseline as the buttons and collection rows.
+				const rowWidth = Math.max(paneWidth - 16, 50);
 
 				return {
 					width: rowWidth,
@@ -906,20 +910,14 @@ var ZoteroTagSort = {
 		return base + (suffix || "");
 	},
 
-	// The table rows start at x=8 and have width `paneWidth - 18 - scrollbar`.
-	// Therefore their right edge sits `10 + scrollbar` px from the selector's
-	// right edge. Match those two insets in the sort bar so the sort button's
-	// left border and the deselect button's right border line up with the tag
-	// wireframe, on every platform's scrollbar width.
+	// The table rows and the selected collection row (e.g. "My Library") are
+	// inset 8px on both sides of the sidebar. Match those insets in the sort bar
+	// so its two buttons, the tag wireframes, and the selected row all share the
+	// same left/right baseline.
 	getSortBarInsets() {
-		let scrollbarWidth = 12;
-		try {
-			scrollbarWidth = Math.max(Zotero.Utilities.Internal.getScrollbarWidth(), 6);
-		}
-		catch (e) {}
 		return {
 			left: 8,
-			right: 10 + scrollbarWidth,
+			right: 8,
 		};
 	},
 

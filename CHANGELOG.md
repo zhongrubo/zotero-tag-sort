@@ -3,6 +3,17 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.1.2] - 2026-12-27
+
+### 修复 / Fixed
+
+- 统一侧边栏左右基线：排序按钮、取消选择按钮和标签线框的左右边缘，现在与分类树中
+  选中的一级条目（例如“我的文库”的灰色圆角矩形）左右边缘完全对齐。
+  Matched the sort button, clear-selection button, and tag wireframes to the selected
+  collection row's left/right edges (e.g. the "My Library" rounded highlight).
+- 标签列表不再额外扣除滚动条占位宽度，使所有行延伸至选中条目的右侧基线。
+  Tag rows no longer reserve scrollbar padding, so they reach the selected row's right edge.
+
 ## [1.1.1] - 2026-12-27
 
 ### 修复 / Fixed
@@ -70,6 +81,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.1.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.0.1...v1.0.2
