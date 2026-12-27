@@ -91,13 +91,13 @@ the full index.
 最大化页顶栏分为三块：左侧依次是 **「分栏」「排序」「取消选择」** 三个等宽、等高的图标按钮
 （「分栏」「排序」点击后打开单选菜单，分栏可选 **1–10 栏**）；右侧是 **正方形圆角「关闭」**
 按钮；中间顶部居中显示 **「标签数量」和纯数字**（字号、字重、颜色相同），下面一行是实时状态：
-**当前排序 · 已选标签数 · 筛选后文献数**。窗口较窄时，数量与状态行会自动换到第二行居中。
+**已选标签数 · 筛选后文献数**。窗口较窄时，数量与状态行会自动换到第二行居中。
 侧边栏的「排序」「取消选择」「最大化」三个按钮也等宽并都带图标。
 
 The overview header has three zones: three equal-width icon buttons **Columns**, **Sort**, and
 **Clear** on the left; a **rounded-square Close** button on the right; and **Tag count** with its
-plain number centered at the top, followed by a live status line showing the active sort,
-selected tag count, and filtered item count. Menu buttons open radio menus (Columns offers
+plain number centered at the top, followed by a live status line showing the selected tag
+count and filtered item count. Menu buttons open radio menus (Columns offers
 **1–10 columns**). On narrow panes the count/status row wraps to a second centered line.
 The sidebar Sort / Clear / Maximize buttons are also equal-width and all have icons.
 
@@ -267,8 +267,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.9.1
-git push origin v1.9.1
+git tag v1.9.2
+git push origin v1.9.2
 ```
 
 ---

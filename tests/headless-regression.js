@@ -188,7 +188,8 @@ var RegressionProbe = {
       check('status updates after selection/filter', status().includes('已选 1 个标签') && status().includes('筛选后 1 篇'), status());
       const countSort=panel.querySelector('.zotero-tag-sort-all-sort[data-sort="count"]');
       if (countSort) { countSort.click(); await this.sleep(350); }
-      check('status reflects active column sort', status().includes('文献数量'), status());
+      check('filter status has no sort prefix', !status().includes('排序：') && status().includes('已选 1 个标签') && status().includes('筛选后 1 篇'), status());
+      check('column count sort still works', rows()[0] && rows()[0].__zoteroTagSortName === 'Shared', rows()[0] && rows()[0].__zoteroTagSortName);
       const columnsButton=panel.querySelector('.zotero-tag-sort-all-columns-button');
       const columnsMenu=d.getElementById('zotero-tag-sort-all-columns-menu');
       if (columnsButton) { columnsButton.click(); await this.sleep(300); }

@@ -3,6 +3,15 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.9.2] - 2026-12-28
+
+### 改进 / Improved
+
+- 最大化页顶部的状态行不再显示「排序：首字母 A → Z」等排序信息，只保留已选标签数和
+  筛选后的文献数。
+  Removed the sort-mode prefix from the overview status line; it now shows only the selected
+  tag count and the filtered item count.
+
 ## [1.9.1] - 2026-12-28
 
 ### 修复 / Fixed
@@ -283,6 +292,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.9.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.2...v1.9.0
 [1.8.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.1...v1.8.2

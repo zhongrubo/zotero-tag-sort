@@ -57,7 +57,7 @@ var ZoteroTagSort = {
 			sortByCountTitle: "按文献数量排序",
 			columnsLabel: "分栏",
 			columnOption: "{count} 栏",
-			overviewStatus: "排序：{sort} · 已选 {tags} 个标签 · 筛选后 {items} 篇",
+			overviewStatus: "已选 {tags} 个标签 · 筛选后 {items} 篇",
 		},
 		en: {
 			sortTitle: "Sort tags",
@@ -87,7 +87,7 @@ var ZoteroTagSort = {
 			sortByCountTitle: "Sort by item count",
 			columnsLabel: "Columns",
 			columnOption: "{count} columns",
-			overviewStatus: "Sort: {sort} · {tags} selected · {items} items after filtering",
+			overviewStatus: "{tags} selected · {items} items after filtering",
 		},
 	},
 
@@ -2120,18 +2120,6 @@ var ZoteroTagSort = {
 		return null;
 	},
 
-	getOverviewSortLabel(panel) {
-		const state = panel.__zoteroTagSortState;
-		if (!state) return "";
-		if (state.sortKey === "name") {
-			return this.t("tagColumn") + " " + (state.sortDir === 1 ? "↑" : "↓");
-		}
-		if (state.sortKey === "count") {
-			return this.t("countColumn") + " " + (state.sortDir === 1 ? "↑" : "↓");
-		}
-		return this.t(this.getSortMode());
-	},
-
 	updateOverviewStatus(window, panel) {
 		const state = panel.__zoteroTagSortState;
 		if (!state || state.closed || !state.status) return;
@@ -2139,7 +2127,6 @@ var ZoteroTagSort = {
 		const items = this.getOverviewFilteredItemCount(window, state.container);
 		const itemText = items === null ? "—" : String(items);
 		state.status.textContent = this.t("overviewStatus")
-			.replace("{sort}", this.getOverviewSortLabel(panel))
 			.replace("{tags}", String(tags))
 			.replace("{items}", itemText);
 		if (state.sortButton) {
