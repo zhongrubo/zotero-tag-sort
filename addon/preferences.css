@@ -100,6 +100,39 @@
 	padding-top: 10px;
 }
 
+.zts-prefs .zts-row-reset {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	border-top: 1px solid var(--fill-quinary, #d7d7d7);
+	margin-top: 8px;
+	padding-top: 10px;
+}
+
+.zts-prefs .zts-button {
+	-moz-appearance: none;
+	appearance: none;
+	margin: 0;
+	padding: 4px 10px;
+	border: var(--material-border, 1px solid #b5b5b5);
+	border-radius: 6px;
+	background-color: transparent;
+	color: var(--fill-primary, #222222);
+	font: inherit;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.zts-prefs .zts-button:hover {
+	background-color: var(--fill-quinary, rgba(0, 0, 0, 0.08));
+}
+
+.zts-prefs .zts-button:focus-visible {
+	outline: 1px solid var(--color-border, #777777);
+	outline-offset: 1px;
+}
+
 .zts-prefs .zts-check {
 	display: inline-flex;
 	align-items: flex-start;

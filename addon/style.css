@@ -196,14 +196,15 @@
 	background-color: var(--material-background, #ffffff);
 	color: var(--fill-primary);
 	border: var(--material-border);
+	container-type: inline-size;
 }
 
 .zotero-tag-sort-all-header {
 	flex: 0 0 auto;
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 	align-items: center;
-	gap: 10px;
+	gap: 4px 10px;
 	min-height: 42px;
 	padding: 6px 12px;
 	box-sizing: border-box;
@@ -218,24 +219,40 @@
 	font-weight: 400;
 }
 
-.zotero-tag-sort-all-controls {
-	flex: 0 0 auto;
+.zotero-tag-sort-all-count {
+	justify-self: center;
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-	margin-left: auto;
+	align-items: baseline;
+	justify-content: center;
+	gap: 2px 6px;
+	min-width: 0;
+	max-width: 100%;
+	text-align: center;
+}
+
+.zotero-tag-sort-all-status {
+	flex: 1 0 100%;
+	min-width: 0;
+	color: var(--fill-tertiary);
+	font-size: 0.8em;
+	line-height: 1.3;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .zotero-tag-sort-all-actions {
 	flex: 0 0 auto;
 	display: flex;
+	justify-self: start;
 	align-items: center;
 	gap: 6px;
 }
 
 /* Columns, Sort, Clear, and Close share one size and each carries an icon. */
-.zotero-tag-sort-all-actions > button {
+.zotero-tag-sort-all-actions > button,
+.zotero-tag-sort-all-close {
 	-moz-appearance: none;
 	appearance: none;
 	display: inline-flex;
@@ -265,6 +282,22 @@
 	color: var(--fill-primary);
 }
 
+.zotero-tag-sort-all-close {
+	justify-self: end;
+	width: 28px;
+	height: 28px;
+	min-width: 28px;
+	min-height: 28px;
+	max-height: 28px;
+	aspect-ratio: 1 / 1;
+	padding: 0;
+}
+
+.zotero-tag-sort-all-close:hover {
+	background-color: var(--fill-quinary);
+	color: var(--fill-primary);
+}
+
 .zotero-tag-sort-all-actions > button:disabled {
 	opacity: 0.45;
 	cursor: default;
@@ -283,9 +316,31 @@
 }
 
 .zotero-tag-sort-all-actions > button:focus-visible,
+.zotero-tag-sort-all-close:focus-visible,
 .zotero-tag-sort-all-sort:focus-visible {
 	outline: 1px solid var(--color-border);
 	outline-offset: -1px;
+}
+
+/* Keep the three action buttons on the left and Close on the right. When
+ * the pane is narrow, wrap the centered count to a second header row. */
+@container (max-width: 900px) {
+	.zotero-tag-sort-all-header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+	}
+	.zotero-tag-sort-all-actions {
+		order: 1;
+	}
+	.zotero-tag-sort-all-close {
+		order: 2;
+		margin-left: auto;
+	}
+	.zotero-tag-sort-all-count {
+		order: 3;
+		flex: 1 0 100%;
+	}
 }
 
 .zotero-tag-sort-all-table-wrap {
@@ -439,6 +494,11 @@
 	cursor: pointer;
 }
 
+.zotero-tag-sort-all-table tbody tr:focus-visible {
+	outline: 1px solid var(--color-border);
+	outline-offset: -1px;
+}
+
 .zotero-tag-sort-all-table tbody tr.selected {
 	color: var(--color-background);
 	background-color: var(--fill-secondary);
@@ -482,6 +542,28 @@
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+}
+
+.zotero-tag-sort-all-tooltip {
+	position: absolute;
+	z-index: 30;
+	box-sizing: border-box;
+	max-width: min(460px, calc(100% - 16px));
+	padding: 4px 8px;
+	border: var(--material-border);
+	border-radius: 6px;
+	background-color: var(--material-background, #ffffff);
+	color: var(--fill-primary);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+	font-size: 0.9em;
+	line-height: 1.4;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	pointer-events: none;
+}
+
+.zotero-tag-sort-all-tooltip[hidden] {
+	display: none;
 }
 
 .zotero-tag-sort-all-empty {

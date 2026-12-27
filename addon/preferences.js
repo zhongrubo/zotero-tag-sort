@@ -7,6 +7,9 @@
 
 	const PREF_SORT_MODE = "extensions.zotero-tag-sort.sortMode";
 	const PREF_TABLE_LAYOUT = "extensions.zotero-tag-sort.enableTableLayout";
+	const PREF_COLUMN_WIDTHS = "extensions.zotero-tag-sort.overviewColumnWidths";
+	const PREF_COLUMN_COUNT = "extensions.zotero-tag-sort.overviewColumnCount";
+	const PREF_INDEX_MANUAL = "extensions.zotero-tag-sort.overviewIndexManualWidth";
 	const ROOT_ID = "zts-preferences-root";
 	const MODES = ["alpha-asc", "alpha-desc", "time-desc", "time-asc", "length-asc", "length-desc"];
 
@@ -46,6 +49,7 @@
 	function bindControls() {
 		const select = byId("zts-pref-sort-mode");
 		const checkbox = byId("zts-pref-table-layout");
+		const resetLayout = byId("zts-reset-overview-layout");
 		if (select && !select.__ztsBound) {
 			select.__ztsBound = true;
 			select.addEventListener("change", () => {
@@ -67,6 +71,20 @@
 				}
 				catch (e) {
 					setStatus("保存失败 / Save failed");
+				}
+			});
+		}
+		if (resetLayout && !resetLayout.__ztsBound) {
+			resetLayout.__ztsBound = true;
+			resetLayout.addEventListener("click", () => {
+				try {
+					Zotero.Prefs.set(PREF_COLUMN_WIDTHS, "14,64,22", true);
+					Zotero.Prefs.set(PREF_COLUMN_COUNT, 1, true);
+					Zotero.Prefs.set(PREF_INDEX_MANUAL, false, true);
+					setStatus("已恢复总览页默认布局；重新打开最大化页后生效 / Default overview layout restored; reopen the maximized page to apply");
+				}
+				catch (e) {
+					setStatus("重置失败 / Reset failed");
 				}
 			});
 		}

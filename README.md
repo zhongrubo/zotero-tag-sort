@@ -68,7 +68,7 @@ native filter box stays below the tag list.
 
 | 序号 | 标签名称 | 文献数量 |
 | --- | --- | --- |
-| 按当前显示顺序重新编号 | 标签名称 | 该标签在整个当前文库中关联的文献数 |
+| 按当前显示顺序重新编号 | 标签名称 | 该标签在当前文库中关联的文献数（不含笔记、附件、批注和回收站条目） |
 
 序号列不换行，列宽按序号位数自动调整（1 / 2 / 3 位序号约 34 / 40 / 48px）；标签名称与文献数量两列按比例填满剩余宽度。
 The index column never wraps and sizes itself from the number of digits (about 34 / 40 / 48px for 1 / 2 / 3 digits); the tag-name and item-count columns share the remaining width proportionally.
@@ -87,28 +87,29 @@ the full index.
 排序图标使用 Zotero 文献列表同款的 8px 箭头，只在当前排序列显示，升降序方向与文献列表一致。
 三列表头居中；序号与文献数量列内容居中，标签名称列内容左对齐。总览页同样使用浅灰 / 白色斑马纹背景。
 
-最大化页顶部右侧有 **「分栏」「排序」「取消选择」「关闭」** 四个同宽同高、带图标的按钮。
-「分栏」与「排序」按钮风格一致：点击打开单选菜单，分栏可选 **1–10 栏**。「排序」在「取消
-选择」左侧，点击会打开与侧边栏相同的排序菜单，选择后侧边栏和当前总览页同步重排。顶部显示
-**「标签数量」和纯数字**，两者的字号、字重与颜色相同。侧边栏的「排序」「取消选择」「最大化」
-三个按钮也等宽并都带图标。
+最大化页顶栏分为三块：左侧依次是 **「分栏」「排序」「取消选择」** 三个等宽、等高的图标按钮
+（「分栏」「排序」点击后打开单选菜单，分栏可选 **1–10 栏**）；右侧是 **正方形圆角「关闭」**
+按钮；中间顶部居中显示 **「标签数量」和纯数字**（字号、字重、颜色相同），下面一行是实时状态：
+**当前排序 · 已选标签数 · 筛选后文献数**。窗口较窄时，数量与状态行会自动换到第二行居中。
+侧边栏的「排序」「取消选择」「最大化」三个按钮也等宽并都带图标。
 
-At the top-right of the maximized page, **Columns**, **Sort**, **Clear**, and **Close** are
-equal-sized buttons, all with icons. Columns uses the same style as Sort: it opens a radio menu
-with **1–10 columns**. Sort sits to the left of Clear and opens the same sort menu as the sidebar;
-choosing a mode reorders both the sidebar and the open overview. The heading reads **Tag count**
-followed by a plain number, with identical font size, weight, and color. The sidebar Sort / Clear /
-Maximize buttons are also equal-width and all have icons.
+The overview header has three zones: three equal-width icon buttons **Columns**, **Sort**, and
+**Clear** on the left; a **rounded-square Close** button on the right; and **Tag count** with its
+plain number centered at the top, followed by a live status line showing the active sort,
+selected tag count, and filtered item count. Menu buttons open radio menus (Columns offers
+**1–10 columns**). On narrow panes the count/status row wraps to a second centered line.
+The sidebar Sort / Clear / Maximize buttons are also equal-width and all have icons.
 
-标签名称列不显示复选框。标签名称保持单行，超出列宽时显示省略号，鼠标悬停时通过文字气泡显示完整名称。
-点击标签行的任意位置即可选中 / 取消选中，操作会与侧边栏标签筛选
+标签名称列不显示复选框。标签名称保持单行，超出列宽时显示省略号，悬停或键盘聚焦时通过文字气泡显示完整名称。
+点击标签行的任意位置即可选中 / 取消选中，也可以 Tab 聚焦后按 Enter / 空格切换；操作会与侧边栏标签筛选
 同步；选中行的颜色和文字颜色与侧边栏的选中标签一致。标题栏的「取消选择」按钮可
 一次清除全部已选标签。标题栏的「分栏」按钮支持 **1–10 栏**显示：多栏时按序号逐栏
 填充，每栏都有自己的排序表头、可拖拽列宽和斑马纹背景。排序、选择和手动列宽在分栏切换后
 保持不变。
 
-Tag names stay on one line: overflowing text is truncated with an ellipsis, and hovering shows
-the full name in a tooltip. The tag-name column has no checkboxes. Clicking anywhere on a tag row selects/deselects it in
+Tag names stay on one line: overflowing text is truncated with an ellipsis, and hovering or
+keyboard-focusing the row shows the full name in a tooltip. The tag-name column has no
+checkboxes. Clicking anywhere on a tag row—or pressing Enter/Space after focusing it—toggles it in
 sync with the sidebar tag filter, and selected rows use the same colors as selected sidebar tags.
 The overview header's Clear button clears all selected tags. The Columns button offers
 **1–10 columns**; rows fill in index order, and every column keeps its own
@@ -148,10 +149,13 @@ feedback, and logic are untouched.
 
 在 Zotero「设置」中新增 **Zotero Tag Sort** 页面，可配置默认排序和单列表格布局 / 斑马纹开关。
 设置页宽度始终填满设置内容区，不设固定的最小或最大宽度；设置窗口缩窄时，设置行会自动换行。
+设置页的 **「恢复总览页默认布局」** 按钮可一键恢复默认列宽、自动序号宽度和 1 栏默认显示。
 
 The **Zotero Tag Sort** page in Zotero Settings exposes the default sort mode and the
 single-column layout / zebra toggle. Its width always fills the Settings content column with no
 fixed min/max width, and rows wrap when the Settings window is narrowed.
+Its **Restore default overview layout** button resets column widths, automatic index sizing,
+and the one-column default.
 
 ---
 
@@ -229,6 +233,7 @@ addon/
     zotero-tag-sort.js       # 核心逻辑（注入 UI + 补丁 + 排序）
   LICENSE                    # AGPL-3.0
 build.sh                     # 打包脚本
+tests/headless-regression.js  # Zotero 无头回归测试（需本机安装 Zotero）
 .github/workflows/release.yml  # 自动发布 CI
 ```
 
@@ -261,9 +266,22 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.8.2
-git push origin v1.8.2
+git tag v1.9.0
+git push origin v1.9.0
 ```
+
+---
+
+## 自动化测试 / Tests
+
+构建并运行无头 Zotero 回归测试（macOS 默认路径；其他平台用 `ZOTERO_BIN` 指定 Zotero 可执行文件）：
+
+```sh
+node tests/headless-regression.js
+```
+
+测试覆盖侧边栏按钮、顶栏三区对齐、居中标签数量、实时筛选状态、键盘选择、列宽自动适配、
+10 栏菜单、文字气泡等核心交互。设置 `KEEP_TEST_DIR=1` 可保留临时 profile 便于排查。
 
 ---
 

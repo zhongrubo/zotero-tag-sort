@@ -3,6 +3,27 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.9.0] - 2026-12-28
+
+### 改进 / Improved
+
+- 最大化标签总览页顶栏重新分区：左侧依次为「分栏」「排序」「取消选择」三个等宽图标按钮，
+  右侧为正方形圆角「关闭」按钮，中间顶部居中显示「标签数量」和实时状态；窄窗口时数量行
+  自动换到第二行。实时状态包含当前排序、已选标签数以及筛选后的文献数。
+  Reorganized the overview header: Columns, Sort, and Clear are equal-width icon buttons on the
+  left; Close is a rounded square on the right; Tag count and live status are centered. The live
+  status shows the active sort, selected tag count, and filtered item count.
+- 标签行可用键盘聚焦，按 Enter / 空格即可选择或取消选择；长标签在悬停或聚焦时都会通过
+  文字气泡显示完整名称。文档还补充了自动化回归测试脚本。
+  Tag rows are keyboard-focusable (Enter/Space toggles selection), and truncated names show a
+  full-text tooltip on hover or focus. Added an automated headless regression test script.
+- 「文献数量」口径明确为当前文库中含该标签的普通文献条目，不计入笔记、附件、批注和回收站条目。
+  "Items" now means bibliographic items carrying the tag in the current library, excluding
+  notes, attachments, annotations, and trashed items.
+- Zotero 设置页新增「恢复总览页默认布局」按钮，可恢复默认列宽、自动序号宽度与 1 栏显示。
+  Added a Restore default overview layout button in Zotero Settings for column widths,
+  automatic index sizing, and the one-column default.
+
 ## [1.8.2] - 2026-12-28
 
 ### 改进 / Improved
@@ -253,6 +274,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.9.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.2...v1.9.0
 [1.8.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.7.1...v1.8.0
