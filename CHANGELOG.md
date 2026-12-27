@@ -9,10 +9,14 @@
 
 - **标签右键菜单**：在最大化标签总览页右键标签（或聚焦后按菜单键 / Shift+F10），可以：
   分配颜色、重命名标签、分割标签、删除标签；已选多个标签时，右键其中一个已选标签还可
-  **批量删除所选的 N 个标签**（删除前会确认）。颜色、重命名与分割复用 Zotero 原生对话框。
+  **批量删除所选的 N 个标签**（删除前会确认）。颜色与分割复用 Zotero 原生对话框；
+  **重命名标签**使用全新的总览页内样式化对话框：输入框自动聚焦并全选、Enter 确认、Esc 取消、
+  空名称就地校验、点击遮罩/关闭按钮取消、跟随 Zotero 主题，并在成功后刷新总览页、恢复焦点到对应标签行。
   Added a tag context menu in the maximized overview (right-click, or Menu key / Shift+F10)
   with Assign Color, Rename Tag, Split Tag, Delete Tag, and batch deletion of the selected tags
-  when multiple tags are selected (with confirmation).
+  when multiple tags are selected (with confirmation). Rename now uses a styled in-overview dialog
+  with autofocus/select, Enter/Esc handling, inline validation, backdrop/close-button cancel, and
+  Zotero light/dark theme support; focus returns to the renamed row.
 - **自动标签**：右键菜单可切换「显示自动标签」（与 Zotero 原生 `tagSelector.showAutomatic`
   偏好同步，侧边栏与总览页一起显示/隐藏仅作为自动标签存在的标签），并可删除当前文库中
   自动生成的标签（使用 Zotero 原生确认流程）。
@@ -20,8 +24,8 @@
   Delete automatic tags in library to the context menu.
 - **颜色显示**：为标签分配颜色后，总览页在标签名称左侧显示对应颜色圆点；删除标签或清除颜色后同步更新。
   Assigned tag colors are now shown as a colored dot before the tag name in the overview.
-- **测试**：无头回归扩展到 77 项，新增右键菜单、批量删除、自动标签显示/隐藏、自动标签删除、
-  颜色圆点与原生操作分发测试；静态契约测试增加到 54 项。
+- **测试**：无头回归扩展到 83 项，新增右键菜单、批量删除、自动标签显示/隐藏、自动标签删除、
+  颜色圆点与原生操作分发测试；静态契约测试增加到 55 项。
   Expanded the headless regression suite to 77 checks and the static contract test to 54 checks.
 
 ### 搜索、自动分栏与工程化 / Search, columns, and engineering

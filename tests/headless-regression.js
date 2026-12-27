@@ -298,12 +298,57 @@ var RegressionProbe = {
           const actionMethods=['openColorPickerWindow','openRenamePrompt','openTagSplitterWindow','openDeletePrompt'];
           const originalMethods={}; const actionCalls={}; const originalContext=inst.contextTag;
           for (const m of actionMethods) { originalMethods[m]=inst[m]; inst[m]=async function(){ actionCalls[m]=this.contextTag&&this.contextTag.name; }; }
-          for (const action of ['color','rename','split']) {
+          for (const action of ['color','split']) {
             await plugin.executeOverviewTagAction(w, menuContainer, panel, action, 'Alpha');
           }
-          check('right-click actions invoke the native tag dialogs for the clicked tag', actionCalls.openColorPickerWindow==='Alpha' && actionCalls.openRenamePrompt==='Alpha' && actionCalls.openTagSplitterWindow==='Alpha' && inst.contextTag===originalContext, {actionCalls, restored:inst.contextTag===originalContext});
+          check('color/split actions invoke the native tag dialogs for the clicked tag', actionCalls.openColorPickerWindow==='Alpha' && actionCalls.openTagSplitterWindow==='Alpha' && !actionCalls.openRenamePrompt && inst.contextTag===originalContext, {actionCalls, restored:inst.contextTag===originalContext});
           for (const m of actionMethods) inst[m]=originalMethods[m];
         }
+      }
+
+      // Custom rename dialog: styled in-panel UI, validation, Esc, Enter.
+      const chooseContextAction=(action)=>{
+        const item=contextItem(action);
+        fireCommand(item);
+        if (contextMenu && contextMenu.state==='open') contextMenu.hidePopup();
+      };
+      let renameRow=rows().find(tr=>tr.__zoteroTagSortName==='Extra 01');
+      if (renameRow) fireContext(renameRow);
+      await this.waitFor(()=>!!contextMenu && contextMenu.state==='open', 4000);
+      chooseContextAction('rename');
+      await this.waitFor(()=>!!panel.querySelector('.zotero-tag-sort-rename-overlay'), 4000);
+      const renameOverlay=panel.querySelector('.zotero-tag-sort-rename-overlay');
+      const renameDialog=renameOverlay&&renameOverlay.querySelector('.zotero-tag-sort-rename-dialog');
+      const renameInput=renameOverlay&&renameOverlay.querySelector('.zotero-tag-sort-rename-input');
+      const renameConfirm=renameOverlay&&renameOverlay.querySelector('.zotero-tag-sort-rename-confirm');
+      const renameCancel=renameOverlay&&renameOverlay.querySelector('.zotero-tag-sort-rename-cancel');
+      const renameError=renameOverlay&&renameOverlay.querySelector('.zotero-tag-sort-rename-error');
+      check('rename uses a styled in-panel dialog prefilled with the tag name', !!renameDialog && renameDialog.getAttribute('role')==='dialog' && renameDialog.getAttribute('aria-modal')==='true' && !!renameInput && renameInput.value==='Extra 01' && d.activeElement===renameInput && renameDialog.contains(renameInput) && w.getComputedStyle(renameDialog).borderRadius !== '0px', renameInput&&renameInput.value);
+      check('rename dialog has cancel/confirm buttons and a hint', !!renameCancel && !!renameConfirm && !!renameOverlay.querySelector('.zotero-tag-sort-rename-hint') && renameOverlay.querySelector('.zotero-tag-sort-rename-hint').textContent.includes('Enter'), renameOverlay&&renameOverlay.querySelector('.zotero-tag-sort-rename-hint')&&renameOverlay.querySelector('.zotero-tag-sort-rename-hint').textContent);
+      if (renameInput && renameConfirm && renameError) {
+        renameInput.value='   ';
+        renameConfirm.click(); await this.sleep(120);
+        check('rename dialog rejects an empty tag name', !renameError.hidden && renameError.textContent==='标签名称不能为空。' && renameDialog.isConnected && !!Zotero.Tags.getID('Extra 01'), {error:renameError.textContent, connected:renameDialog.isConnected});
+        renameInput.value='Extra 01';
+        renameInput.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,cancelable:true,key:'Escape'})); await this.sleep(150);
+        check('Escape closes the rename dialog without changing the tag', !panel.querySelector('.zotero-tag-sort-rename-overlay') && !!Zotero.Tags.getID('Extra 01'), !!Zotero.Tags.getID('Extra 01'));
+        renameRow=rows().find(tr=>tr.__zoteroTagSortName==='Extra 01');
+        if (renameRow) fireContext(renameRow);
+        await this.waitFor(()=>!!contextMenu && contextMenu.state==='open', 4000);
+        chooseContextAction('rename');
+        await this.waitFor(()=>!!panel.querySelector('.zotero-tag-sort-rename-overlay'), 4000);
+        const renameInput2=panel.querySelector('.zotero-tag-sort-rename-input');
+        renameInput2.value='Extra 01 Renamed';
+        renameInput2.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,cancelable:true,key:'Enter'}));
+        await this.waitFor(()=>!panel.querySelector('.zotero-tag-sort-rename-overlay') && !!rows().find(tr=>tr.__zoteroTagSortName==='Extra 01 Renamed'), 7000);
+        check('Enter confirms the rename and refreshes the overview', !!rows().find(tr=>tr.__zoteroTagSortName==='Extra 01 Renamed') && !!Zotero.Tags.getID('Extra 01 Renamed') && !Zotero.Tags.getID('Extra 01'), {renamed:!!Zotero.Tags.getID('Extra 01 Renamed'), original:!!Zotero.Tags.getID('Extra 01')});
+        plugin.openRenameDialog(w, menuContainer, panel, 'Extra 01 Renamed');
+        const renameInput3=panel.querySelector('.zotero-tag-sort-rename-input');
+        const renameConfirm3=panel.querySelector('.zotero-tag-sort-rename-confirm');
+        renameInput3.value='Extra 01';
+        renameConfirm3.click();
+        await this.waitFor(()=>!panel.querySelector('.zotero-tag-sort-rename-overlay') && !!rows().find(tr=>tr.__zoteroTagSortName==='Extra 01'), 7000);
+        check('renaming back restores the original tag', !!Zotero.Tags.getID('Extra 01') && !Zotero.Tags.getID('Extra 01 Renamed'), {original:!!Zotero.Tags.getID('Extra 01')});
       }
 
       // 1–10 columns and selection preservation.

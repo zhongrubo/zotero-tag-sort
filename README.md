@@ -133,12 +133,18 @@ tags”. Searching keeps the selection, sort, and column widths, and clearing re
 **删除文献库中的自动标签…**：前者与 Zotero 原生 `tagSelector.showAutomatic` 偏好同步，
 侧边栏与总览页一起显示/隐藏仅作为自动标签存在的标签；后者使用 Zotero 原生确认流程删除当前
 文库中自动生成的标签。为标签分配颜色后，总览页在标签名称左侧显示对应颜色圆点。
+**重命名标签**使用总览页内的样式化对话框：输入框自动聚焦并全选，按 Enter 确认、Esc 取消，
+空名称会就地提示，点击遮罩或右上角关闭按钮也能取消；对话框跟随 Zotero 浅色 / 深色主题，
+重命名成功后总览页立即刷新并把焦点移回对应标签行。
 
 Right-click any tag in the overview (or focus a row and press the Menu key / Shift+F10) for
 Assign Color, Rename Tag, Split Tag, and Delete Tag. When multiple tags are selected, right-click
 one of the selected tags to **delete all N selected tags** (with confirmation). The menu also
 offers **Show automatic tags** (synced with Zotero's native preference and sidebar) and
 **Delete automatic tags in library**. Assigned colors appear as a colored dot before the tag name.
+Rename uses a styled in-overview dialog: the input is focused and selected, Enter confirms, Esc
+cancels, empty names show an inline error, and clicking the backdrop or the close button also
+cancels. It follows the Zotero light/dark theme and returns focus to the renamed row.
 
 标签名称列不显示复选框。标签名称保持单行，超出列宽时显示省略号，悬停或键盘聚焦时通过文字气泡显示完整名称。
 点击标签行的任意位置即可选中 / 取消选中，也可以 Tab 聚焦后按 Enter / 空格切换；聚焦后还可用 ↑ / ↓ / Home / End 在行间移动；操作会与侧边栏标签筛选
@@ -351,13 +357,13 @@ git push origin v2.1.0
 构建并运行无头 Zotero 回归测试（macOS 默认路径；其他平台用 `ZOTERO_BIN` 指定 Zotero 可执行文件）：
 
 ```sh
-node tests/headless-regression.js   # 77 项无头运行时检查（需本机 Zotero）
-node tests/compat-static.js         # 54 项兼容层 / 模块化静态检查
+node tests/headless-regression.js   # 83 项无头运行时检查（需本机 Zotero）
+node tests/compat-static.js         # 55 项兼容层 / 模块化静态检查
 node tests/compat-contract.js       # 22 项 Zotero 7/10 与 Zotero 11 兼容层契约检查（无需 Zotero）
 node tests/performance-baseline.js  # 1k / 5k / 10k 标签性能基线（需本机 Zotero）
 ```
 
-无头回归覆盖：侧边栏按钮、顶栏三区对齐、居中「标签数量」与筛选状态合并为一行、键盘选择与 ↑↓/Home/End 导航、右键标签菜单（颜色 / 重命名 / 分割 / 删除 / 批量删除、自动标签显示与删除）、颜色圆点、
+无头回归覆盖：侧边栏按钮、顶栏三区对齐、居中「标签数量」与筛选状态合并为一行、键盘选择与 ↑↓/Home/End 导航、右键标签菜单（颜色 / 重命名 / 分割 / 删除 / 批量删除、自动标签显示与删除、重命名对话框校验与键盘操作）、颜色圆点、
 列宽自动适配与拖拽（相邻列改变、总宽不变、偏好保存、重开恢复）、排序（列头升 / 降序、
 重置菜单项、状态行不显示排序方式）、选择与筛选同步、搜索（匹配 / 空结果 / 清空恢复 / 保持选择）、
 1–10 栏与自动分栏（随宽度 1 / 2 / 3 栏）、多文库标签页（每页独立排序栏、选择与总览）、
