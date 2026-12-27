@@ -130,6 +130,11 @@ var RegressionProbe = {
       await this.waitFor(() => { const p=d.querySelector('.zotero-tag-sort-all-panel'); return !!p && !p.querySelector('.zotero-tag-sort-all-summary').textContent.includes('加载') && p.querySelectorAll('.zotero-tag-sort-all-row').length>0; }, 10000);
       await this.sleep(700);
       const panel=d.querySelector('.zotero-tag-sort-all-panel'); if (!panel) { check('overview opened', false); await this.write({ok:false,checks}); return; }
+      const pane=panel.parentElement;
+      const paneRect=pane.getBoundingClientRect(), panelRect=panel.getBoundingClientRect();
+      check('overlay border covers the item-pane edge', panelRect.left <= paneRect.left - 1 && panelRect.right >= paneRect.right + 1 && panelRect.top <= paneRect.top - 1 && panelRect.bottom >= paneRect.bottom + 1, {pane:[paneRect.x,paneRect.y,paneRect.width,paneRect.height], panel:[panelRect.x,panelRect.y,panelRect.width,panelRect.height]});
+      const leftEdgeHit=d.elementsFromPoint(paneRect.left - 0.5, paneRect.top + paneRect.height / 2)[0];
+      check('no second border peeks past the overlay', leftEdgeHit === panel, leftEdgeHit && (leftEdgeHit.id || leftEdgeHit.className || leftEdgeHit.tagName));
       const actions=panel.querySelector('.zotero-tag-sort-all-actions');
       const header=panel.querySelector('.zotero-tag-sort-all-header');
       const countBox=panel.querySelector('.zotero-tag-sort-all-count');

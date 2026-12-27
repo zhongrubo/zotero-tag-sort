@@ -63,6 +63,7 @@ native filter box stays below the tag list.
 侧边栏顶部按 **「排序 → 取消选择 → 最大化」** 排列，三个按钮等宽；排序按钮在取消选择
 按钮左侧。点击 **「最大化」** 按钮会在文献列表区域打开标签总览页（再次点击会还原）；
 页面与文献列表区域同尺寸，并随该区域的宽度和高度自动调整，不固定宽度。
+最大化时页面边框向外扩展 1px，覆盖文献列表的边缘与分隔线，只保留一条清晰边框。
 
 总览页展示三列：
 
@@ -266,8 +267,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.9.0
-git push origin v1.9.0
+git tag v1.9.1
+git push origin v1.9.1
 ```
 
 ---

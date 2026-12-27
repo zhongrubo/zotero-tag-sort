@@ -3,6 +3,15 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.9.1] - 2026-12-28
+
+### 修复 / Fixed
+
+- 最大化标签总览页的边框向外扩展 1px，覆盖文献列表区域的边缘与分隔线，消除底部和左右
+  边框叠加后变粗的问题，只显示一条边框。
+  Expanded the overview border by 1px so it covers the item-list edges/splitters; the doubled
+  thick border at the bottom, left, and right is gone and only a single border remains.
+
 ## [1.9.0] - 2026-12-28
 
 ### 改进 / Improved
@@ -274,6 +283,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.9.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.2...v1.9.0
 [1.8.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.0...v1.8.1

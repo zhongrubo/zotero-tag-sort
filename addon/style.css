@@ -182,10 +182,12 @@
 
 .zotero-tag-sort-items-pane > .zotero-tag-sort-all-panel {
 	position: absolute;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	left: 0;
+	/* Cover the item pane's 1px surrounding borders/splitters as well, so the
+	 * overlay shows a single border instead of a doubled one. */
+	top: -1px;
+	right: -1px;
+	bottom: -1px;
+	left: -1px;
 	z-index: 1000;
 	display: flex;
 	flex-direction: column;
