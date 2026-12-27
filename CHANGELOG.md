@@ -3,6 +3,15 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.4.1] - 2026-12-27
+
+### 修复 / Fixed
+
+- 调整「显示全部」标签总览页的列宽分配：序号 14%、标签名称 64%、文献数量 22%，
+  三列按比例填满整张表，序号窄、标签列宽、数量列适中，并随页面宽度自动缩放。
+  Adjusted the overview column widths to 14% / 64% / 22% so the three columns fill the
+  table proportionally and scale with the page width.
+
 ## [1.4.0] - 2026-12-27
 
 ### 新增 / Added
@@ -120,6 +129,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.4.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.2...v1.2.0

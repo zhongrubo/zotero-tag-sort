@@ -69,6 +69,9 @@ native filter box stays below the tag list.
 | --- | --- | --- |
 | 按当前显示顺序重新编号 | 标签名称 | 该标签在整个当前文库中关联的文献数 |
 
+三列按比例填满整张表：序号占 14%、标签名称占 64%、文献数量占 22%，会随总览页宽度自动缩放。
+The columns fill the table proportionally at 14% / 64% / 22% and scale with the page width.
+
 点击列头可按标签名称或文献数量排序，再次点击切换方向；点击「序号」恢复标签栏当前排序。
 总览页同样使用浅灰 / 白色斑马纹背景。
 
@@ -213,8 +216,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.4.0
-git push origin v1.4.0
+git tag v1.4.1
+git push origin v1.4.1
 ```
 
 ---

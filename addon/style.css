@@ -255,12 +255,18 @@
 	font-size: 0.923076923em;
 }
 
+/* Share the full table width proportionally: a narrow index column, a wide
+ * tag-name column, and a moderate item-count column. */
 .zotero-tag-sort-all-col-index {
-	width: 64px;
+	width: 14%;
+}
+
+.zotero-tag-sort-all-col-name {
+	width: 64%;
 }
 
 .zotero-tag-sort-all-col-count {
-	width: 112px;
+	width: 22%;
 }
 
 .zotero-tag-sort-all-table th {
