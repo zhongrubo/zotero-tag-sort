@@ -1,0 +1,49 @@
+<vbox xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+      xmlns:html="http://www.w3.org/1999/xhtml"
+      id="zts-preferences-root"
+      class="zts-prefs">
+	<html:div class="zts-page main-section">
+		<html:p class="zts-intro">
+			调整 Zotero Tag Sort 的默认排序与标签列表显示。设置会自动保存。
+			<html:span class="zts-intro-en">Configure Zotero Tag Sort. Changes are saved automatically.</html:span>
+		</html:p>
+
+		<html:section class="zts-card">
+			<html:h2 class="zts-card-title">标签显示 / Tag display</html:h2>
+
+			<html:div class="zts-row">
+				<html:label class="zts-label" for="zts-pref-sort-mode">默认排序方式</html:label>
+				<html:div class="zts-control">
+					<html:select id="zts-pref-sort-mode">
+						<html:option value="alpha-asc">首字母 A → Z</html:option>
+						<html:option value="alpha-desc">首字母 Z → A</html:option>
+						<html:option value="time-desc">添加时间 新 → 旧</html:option>
+						<html:option value="time-asc">添加时间 旧 → 新</html:option>
+						<html:option value="length-asc">名称长度 短 → 长</html:option>
+						<html:option value="length-desc">名称长度 长 → 短</html:option>
+					</html:select>
+					<html:p class="zts-hint">
+						默认排序会保存；也可以随时使用标签列表上方的「排序」菜单切换。
+						The default order is saved; the Sort menu above the tag list still works as before.
+					</html:p>
+				</html:div>
+			</html:div>
+
+			<html:div class="zts-row zts-row-check">
+				<html:label class="zts-check" for="zts-pref-table-layout">
+					<html:input type="checkbox" id="zts-pref-table-layout"/>
+					<html:span>启用单列表格布局与斑马纹背景</html:span>
+				</html:label>
+				<html:p class="zts-hint">
+					此布局开关在重启 Zotero 后生效；关闭后标签选择器保留原生布局。
+					The layout switch takes effect after restarting Zotero.
+				</html:p>
+			</html:div>
+		</html:section>
+
+		<html:p class="zts-note">
+			「显示全部」按钮位于标签列表上方的排序栏中，会打开标签总览页。
+		</html:p>
+		<html:p id="zts-prefs-status" class="zts-status" aria-live="polite"></html:p>
+	</html:div>
+</vbox>

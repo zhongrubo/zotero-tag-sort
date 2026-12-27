@@ -3,6 +3,19 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.4.0] - 2026-12-27
+
+### 新增 / Added
+
+- 在 Zotero「设置」中注册 **Zotero Tag Sort** 页面，可配置默认排序方式和单列表格布局 /
+  斑马纹开关，修改会自动保存。
+  Registered a Zotero Tag Sort page in Zotero Settings for the default sort mode and the
+  single-column table-layout / zebra toggle. Changes are saved automatically.
+- 设置页宽度始终填满设置内容区，不设置固定的最小 / 最大宽度；设置窗口缩窄时，设置行会
+  自动换行。
+  The settings page fills the Settings content column with no fixed min/max width; rows wrap
+  when the Settings window is narrowed.
+
 ## [1.3.0] - 2026-12-27
 
 ### 新增 / Added
@@ -107,6 +120,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.4.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.1...v1.1.2

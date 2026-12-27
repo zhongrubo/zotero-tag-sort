@@ -99,6 +99,15 @@ All added UI uses Zotero design tokens and follows the app theme automatically.
 This plugin **only** changes how tags are displayed and ordered. The filtering interaction,
 feedback, and logic are untouched.
 
+### 7. 设置页 / Settings page
+
+在 Zotero「设置」中新增 **Zotero Tag Sort** 页面，可配置默认排序和单列表格布局 / 斑马纹开关。
+设置页宽度始终填满设置内容区，不设固定的最小或最大宽度；设置窗口缩窄时，设置行会自动换行。
+
+The **Zotero Tag Sort** page in Zotero Settings exposes the default sort mode and the
+single-column layout / zebra toggle. Its width always fills the Settings content column with no
+fixed min/max width, and rows wrap when the Settings window is narrowed.
+
 ---
 
 ## 截图 / Screenshots
@@ -167,6 +176,9 @@ addon/
   manifest.json              # 插件清单（含版本、兼容范围、update_url）
   bootstrap.js               # Zotero 7+ 引导入口
   prefs.js                   # 默认偏好
+  preferences.xhtml         # Zotero 设置页（自适应宽度）
+  preferences.js            # 设置页读写默认偏好
+  preferences.css           # 设置页样式
   style.css                  # 斑马纹 / 排序条 / 表格化样式
   content/
     zotero-tag-sort.js       # 核心逻辑（注入 UI + 补丁 + 排序）
@@ -185,7 +197,8 @@ build.sh                     # 打包脚本
 | `extensions.zotero-tag-sort.enableTableLayout` | `true` | 单列表格化布局开关 |
 
 可在 Zotero 的 `about:config` 中修改。
-Both can be changed in Zotero's `about:config`.
+也可以在 Zotero「设置 → Zotero Tag Sort」中修改。Both can also be changed in
+Zotero Settings → Zotero Tag Sort.
 
 ---
 
@@ -200,8 +213,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.3.0
-git push origin v1.3.0
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

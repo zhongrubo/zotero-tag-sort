@@ -3,6 +3,7 @@
  */
 
 var ZoteroTagSort;
+var ZoteroTagSortPaneID;
 
 function log(msg) {
 	Zotero.debug("Zotero Tag Sort: " + msg);
@@ -17,6 +18,26 @@ async function startup({ id, version, rootURI }, reason) {
 	Services.scriptloader.loadSubScript(rootURI + "content/zotero-tag-sort.js");
 	ZoteroTagSort.init({ id, version, rootURI });
 	ZoteroTagSort.addToAllWindows();
+	await registerPreferencePane({ id, rootURI });
+}
+
+async function registerPreferencePane({ id, rootURI }) {
+	try {
+		if (!Zotero.PreferencePanes
+				|| typeof Zotero.PreferencePanes.register !== "function") {
+			return;
+		}
+		ZoteroTagSortPaneID = await Zotero.PreferencePanes.register({
+			pluginID: id,
+			src: rootURI + "preferences.xhtml",
+			scripts: [rootURI + "preferences.js"],
+			stylesheets: [rootURI + "preferences.css"],
+		});
+		log("Preference pane registered");
+	}
+	catch (e) {
+		log("Preference pane registration failed: " + (e && e.stack ? e.stack : e));
+	}
 }
 
 function onMainWindowLoad({ window }) {
@@ -37,6 +58,7 @@ function shutdown(data, reason) {
 		ZoteroTagSort.destroy();
 	}
 	ZoteroTagSort = undefined;
+	ZoteroTagSortPaneID = undefined;
 }
 
 function uninstall(data, reason) {
