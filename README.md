@@ -58,10 +58,11 @@ native filter box stays below the tag list.
 > proxy for creation order (higher ID = newer) — the most reliable ordering available without
 > extra bookkeeping.
 
-### 3. 显示全部标签页 / Show-all tag page
+### 3. 最大化标签总览页 / Maximized tag overview
 
-排序按钮和「取消选择」按钮右侧新增 **「显示全部」** 按钮。点击后会在文献列表区域打开
-标签总览页：页面与文献列表区域同尺寸，并随该区域的宽度和高度自动调整，不固定宽度。
+侧边栏顶部按 **「排序 → 取消选择 → 最大化」** 排列，三个按钮等宽；排序按钮在取消选择
+按钮左侧。点击 **「最大化」** 按钮会在文献列表区域打开标签总览页（再次点击会还原）；
+页面与文献列表区域同尺寸，并随该区域的宽度和高度自动调整，不固定宽度。
 
 总览页展示三列：
 
@@ -80,7 +81,8 @@ Drag the header dividers to resize columns with the same UI as the item list (1p
 hit area, `col-resize` cursor). Dragging changes the two adjacent columns only, keeps the
 total width fixed, and persists the resulting proportions for the next time the page opens.
 
-点击列头可按标签名称或文献数量排序，再次点击切换方向；点击「序号」恢复标签栏当前排序。
+点击列头可按标签名称或文献数量排序，再次点击切换方向；**序号列只用于编号，不能排序**。
+排序图标使用 Zotero 文献列表同款的 8px 箭头，只在当前排序列显示，升降序方向与文献列表一致。
 三列表头居中；序号与文献数量列内容居中，标签名称列内容左对齐。总览页同样使用浅灰 / 白色斑马纹背景。
 
 标签名称列不显示复选框。点击标签行的任意位置即可选中 / 取消选中，操作会与侧边栏标签筛选
@@ -96,10 +98,12 @@ between **1 / 2 / 3 columns**; rows fill in index order, and every column keeps 
 sortable header, resizable column widths, and zebra stripes. Sorting, selection, and resized
 widths survive column-layout changes.
 
-The **Show all** button to the right of Sort and Clear opens an all-tags overview in the
-item-list area. The page matches that area's size and follows its width and height. It shows
-No., Tag name, and Items columns; click a column header to sort by name or item count (click
-again to reverse), or click No. to restore the tag-bar order. The same zebra stripes are used.
+The sidebar top row has equal-width **Sort → Clear → Maximize** buttons, with Sort to the left
+of Clear. **Maximize** opens (or restores) the tag overview in the item-list area. The page
+matches that area's size and follows its width and height. It shows No., Tag name, and Items
+columns. Click a column header to sort by name or item count (click again to reverse); the
+index column is not sortable. The sorting arrow uses the same 8px chevron asset as Zotero's
+item-list headers and appears only on the active column. The same zebra stripes are used.
 
 ### 4. 标签左对齐、表格化 / Left-aligned, table-like list
 
@@ -239,8 +243,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.6.2
-git push origin v1.6.2
+git tag v1.7.0
+git push origin v1.7.0
 ```
 
 ---

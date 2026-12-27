@@ -3,6 +3,21 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.7.0] - 2026-12-28
+
+### 改进 / Improved
+
+- 「显示全部」标签总览页的 **序号列不再参与排序**：表头是普通文字，不能点击，也不显示排序图标。
+  The index column is no longer sortable: its header is a static label with no click action
+  or sort icon.
+- 列标题排序图标改为 Zotero 文献列表同款的 8px 箭头，只在当前排序列显示，升序与降序方向一致。
+  Column-header sorting now uses the same 8px chevron asset as the Zotero item list, shown only
+  on the active sort column with matching ascending/descending directions.
+- 侧边栏顶部的 **「显示全部」按钮更名为「最大化」**；排序、取消选择、最大化三个按钮改为等宽，
+  排序按钮位于取消选择按钮左侧。最大化按钮会打开或还原标签总览页。
+  Renamed Show all to Maximize. Sort, Clear, and Maximize now have equal widths, with Sort to
+  the left of Clear. Maximize opens or restores the tag overview.
+
 ## [1.6.2] - 2026-12-28
 
 ### 改进 / Improved
@@ -191,6 +206,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.7.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.2...v1.7.0
 [1.6.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.5.2...v1.6.0

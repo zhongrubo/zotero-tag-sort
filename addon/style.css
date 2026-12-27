@@ -37,7 +37,7 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center; /* center text inside the box */
-	flex: 1 1 auto;         /* size to each label, then fill the row */
+	flex: 1 1 0;            /* equal widths for sort / deselect / maximize */
 	min-width: 0;           /* let all three fit between the tag edges */
 	margin: 0;              /* clear Zotero's negative default button margin */
 	gap: 4px;
@@ -356,6 +356,21 @@
 	justify-content: center;
 }
 
+.zotero-tag-sort-all-static {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 7px 6px;
+	color: inherit;
+	font-weight: 600;
+	white-space: nowrap;
+	overflow: hidden;
+	cursor: default;
+}
+
 .zotero-tag-sort-all-th-name .zotero-tag-sort-all-sort,
 .zotero-tag-sort-all-th-count .zotero-tag-sort-all-sort {
 	justify-content: center;
@@ -390,12 +405,23 @@
 
 .zotero-tag-sort-all-arrow {
 	flex: 0 0 auto;
-	font-size: 0.85em;
-	opacity: 0.4;
+	display: none;
+	width: 8px;
+	height: 8px;
+	margin: 0;
+	pointer-events: none;
+	/* The same 8px chevron asset used by the item-list column headers. */
+	background: url("chrome://zotero/skin/8/universal/chevron-8.svg") content-box no-repeat;
+	-moz-context-properties: fill, fill-opacity;
+	fill: var(--fill-primary);
 }
 
 .zotero-tag-sort-all-sort.active .zotero-tag-sort-all-arrow {
-	opacity: 1;
+	display: block;
+}
+
+.zotero-tag-sort-all-arrow.ascending {
+	transform: rotate(180deg);
 }
 
 .zotero-tag-sort-all-table tbody tr:nth-child(odd) {

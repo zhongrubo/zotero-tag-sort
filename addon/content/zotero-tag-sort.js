@@ -34,8 +34,8 @@ var ZoteroTagSort = {
 			sort: "排序",
 			deselect: "取消选择",
 			deselectTitle: "清除所有已选择的标签",
-			showAll: "显示全部",
-			showAllTitle: "查看所有标签及其文献数量",
+			showAll: "最大化",
+			showAllTitle: "最大化或还原标签总览",
 			resizeColumnTitle: "拖动调整列宽",
 			"alpha-asc": "首字母 A → Z",
 			"alpha-desc": "首字母 Z → A",
@@ -63,8 +63,8 @@ var ZoteroTagSort = {
 			sort: "Sort",
 			deselect: "Clear",
 			deselectTitle: "Clear all selected tags",
-			showAll: "Show all",
-			showAllTitle: "Show all tags with item counts",
+			showAll: "Maximize",
+			showAllTitle: "Maximize or restore the tag overview",
 			resizeColumnTitle: "Drag to resize column",
 			"alpha-asc": "Alphabetical A → Z",
 			"alpha-desc": "Alphabetical Z → A",
@@ -1483,7 +1483,7 @@ var ZoteroTagSort = {
 		const thead = doc.createElement("thead");
 		const headerRow = doc.createElement("tr");
 		const columns = [
-			{ key: "order", label: this.t("indexColumn"), title: this.t("sortByOrderTitle"), thClass: "zotero-tag-sort-all-th-index" },
+			{ key: "order", label: this.t("indexColumn"), sortable: false, thClass: "zotero-tag-sort-all-th-index" },
 			{ key: "name", label: this.t("tagColumn"), title: this.t("sortByNameTitle"), thClass: "zotero-tag-sort-all-th-name" },
 			{ key: "count", label: this.t("countColumn"), title: this.t("sortByCountTitle"), thClass: "zotero-tag-sort-all-th-count" },
 		];
@@ -1492,6 +1492,16 @@ var ZoteroTagSort = {
 			const th = doc.createElement("th");
 			th.className = column.thClass;
 			th.setAttribute("scope", "col");
+			if (column.sortable === false) {
+				// The index is only a row number: its header is a static label,
+				// not a sort control.
+				const staticLabel = doc.createElement("span");
+				staticLabel.className = "zotero-tag-sort-all-static";
+				staticLabel.textContent = column.label;
+				th.appendChild(staticLabel);
+				headerRow.appendChild(th);
+				continue;
+			}
 			const sortButton = doc.createElement("button");
 			sortButton.type = "button";
 			sortButton.className = "zotero-tag-sort-all-sort";
@@ -1500,9 +1510,8 @@ var ZoteroTagSort = {
 			const sortLabel = doc.createElement("span");
 			sortLabel.textContent = column.label;
 			const arrow = doc.createElement("span");
-			arrow.className = "zotero-tag-sort-all-arrow";
+			arrow.className = "zotero-tag-sort-all-arrow icon-css";
 			arrow.setAttribute("aria-hidden", "true");
-			arrow.textContent = "↕";
 			sortButton.appendChild(sortLabel);
 			sortButton.appendChild(arrow);
 			sortButton.addEventListener("click", (ev) => {
@@ -1995,9 +2004,8 @@ var ZoteroTagSort = {
 			button.setAttribute("aria-pressed", active ? "true" : "false");
 			const arrow = button.querySelector(".zotero-tag-sort-all-arrow");
 			if (arrow) {
-				arrow.textContent = active
-					? (state.sortDir === 1 ? "↑" : "↓")
-					: "↕";
+				arrow.classList.toggle("ascending", active && state.sortDir === 1);
+				arrow.classList.toggle("descending", active && state.sortDir === -1);
 			}
 		}
 	},
