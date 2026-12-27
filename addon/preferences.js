@@ -18,6 +18,11 @@
 	const PREF_ENABLED = PREF_PREFIX + "enabled";
 	const ROOT_ID = "zts-preferences-root";
 	const MODES = ["alpha-asc", "alpha-desc", "time-desc", "time-asc", "length-asc", "length-desc"];
+	const BUTTON_PREFS = [
+		["zts-pref-show-sort", PREF_SHOW_SORT],
+		["zts-pref-show-clear", PREF_SHOW_CLEAR],
+		["zts-pref-show-show-all", PREF_SHOW_ALL],
+	];
 
 	function byId(id) {
 		return document.getElementById(id);
@@ -46,6 +51,15 @@
 		catch (e) {
 			return false;
 		}
+	}
+
+	function savePref(name, value, successStatus) {
+		if (setPref(name, value)) {
+			setStatus(successStatus || "已保存 / Saved");
+			return true;
+		}
+		setStatus("保存失败 / Save failed");
+		return false;
 	}
 
 	function getPlugin() {
@@ -81,11 +95,7 @@
 			if (columns.value !== String(count)) columns.value = "1";
 		}
 		if (indexAuto) indexAuto.checked = !getPref(PREF_INDEX_MANUAL, false);
-		for (const [id, name] of [
-			["zts-pref-show-sort", PREF_SHOW_SORT],
-			["zts-pref-show-clear", PREF_SHOW_CLEAR],
-			["zts-pref-show-show-all", PREF_SHOW_ALL],
-		]) {
+		for (const [id, name] of BUTTON_PREFS) {
 			const input = byId(id);
 			if (input) input.checked = getPref(name, true) !== false;
 		}
@@ -132,61 +142,48 @@
 		if (enabled && !enabled.__ztsBound) {
 			enabled.__ztsBound = true;
 			enabled.addEventListener("change", () => {
-				if (setPref(PREF_ENABLED, enabled.checked)) {
-					setStatus(enabled.checked
+				savePref(
+					PREF_ENABLED,
+					enabled.checked,
+					enabled.checked
 						? "插件已启用 / Plugin enabled"
-						: "插件已停用，已回退到 Zotero 原生标签选择器 / Plugin disabled, native tag selector restored");
-				}
-				else {
-					setStatus("保存失败 / Save failed");
-				}
+						: "插件已停用，已回退到 Zotero 原生标签选择器 / Plugin disabled, native tag selector restored"
+				);
 			});
 		}
 		if (select && !select.__ztsBound) {
 			select.__ztsBound = true;
 			select.addEventListener("change", () => {
-				if (setPref(PREF_SORT_MODE, select.value)) {
-					setStatus("已保存 / Saved");
-				}
-				else {
-					setStatus("保存失败 / Save failed");
-				}
+				savePref(PREF_SORT_MODE, select.value);
 			});
 		}
 		if (checkbox && !checkbox.__ztsBound) {
 			checkbox.__ztsBound = true;
 			checkbox.addEventListener("change", () => {
-				if (setPref(PREF_TABLE_LAYOUT, checkbox.checked)) {
-					setStatus("已保存；布局开关重启 Zotero 后生效 / Saved; restart Zotero to apply the layout switch");
-				}
-				else {
-					setStatus("保存失败 / Save failed");
-				}
+				savePref(
+					PREF_TABLE_LAYOUT,
+					checkbox.checked,
+					"已保存；布局开关重启 Zotero 后生效 / Saved; restart Zotero to apply the layout switch"
+				);
 			});
 		}
 		if (columns && !columns.__ztsBound) {
 			columns.__ztsBound = true;
 			columns.addEventListener("change", () => {
 				const value = Number(columns.value);
-				if (setPref(PREF_COLUMN_COUNT, Number.isFinite(value) ? value : 1)) {
-					setStatus("已保存 / Saved");
-				}
-				else {
-					setStatus("保存失败 / Save failed");
-				}
+				savePref(PREF_COLUMN_COUNT, Number.isFinite(value) ? value : 1);
 			});
 		}
 		if (indexAuto && !indexAuto.__ztsBound) {
 			indexAuto.__ztsBound = true;
 			indexAuto.addEventListener("change", () => {
-				if (setPref(PREF_INDEX_MANUAL, !indexAuto.checked)) {
-					setStatus(indexAuto.checked
+				savePref(
+					PREF_INDEX_MANUAL,
+					!indexAuto.checked,
+					indexAuto.checked
 						? "序号列已设为自动适配 / Index auto-sizing enabled"
-						: "序号列将保留手动宽度 / Manual index width will be kept");
-				}
-				else {
-					setStatus("保存失败 / Save failed");
-				}
+						: "序号列将保留手动宽度 / Manual index width will be kept"
+				);
 			});
 		}
 		if (resetWidths && !resetWidths.__ztsBound) {
@@ -218,21 +215,12 @@
 				}
 			});
 		}
-		for (const [id, name] of [
-			["zts-pref-show-sort", PREF_SHOW_SORT],
-			["zts-pref-show-clear", PREF_SHOW_CLEAR],
-			["zts-pref-show-show-all", PREF_SHOW_ALL],
-		]) {
+		for (const [id, name] of BUTTON_PREFS) {
 			const input = byId(id);
 			if (input && !input.__ztsBound) {
 				input.__ztsBound = true;
 				input.addEventListener("change", () => {
-					if (setPref(name, input.checked)) {
-						setStatus("已保存 / Saved");
-					}
-					else {
-						setStatus("保存失败 / Save failed");
-					}
+					savePref(name, input.checked);
 				});
 			}
 		}

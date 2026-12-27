@@ -78,7 +78,7 @@ function loadCompat({ version, window, Zotero }) {
 	check('7/10: tag selector resolves through ZoteroPane', compat.getTagSelectorInstance(window, primary) === tagSelector);
 	check('7/10: items pane resolves through library view / id', compat.getItemListPane(window, primary) === itemsPane);
 	check('7/10: filtered item count uses itemsView', compat.getFilteredItemCount(window, primary) === 3);
-	check('7/10: selection comes from the native selector', [...compat.getSelectedTags(window, primary)].join(',') === 'Alpha,Beta');
+	check('7/10: selection comes from the native selector', [...compat.getTagSelection(window, primary)].join(',') === 'Alpha,Beta');
 	check('7/10: sort class resolves through Zotero.TagSelector', compat.getSortClass(window) === TagSelector7);
 	compat.toggleTagSelection(window, primary, 'Gamma');
 	check('7/10: selection toggle delegates to handleTagSelected', tagSelector.toggled === 'Gamma');
@@ -178,8 +178,8 @@ function loadCompat({ version, window, Zotero }) {
 	check('11: tag list class uses the injected shape predicate',
 		compat.getTagListClass(window, (cls) => cls && typeof cls.prototype.updatePositions === 'function').name === 'TagList11');
 	check('11: selection accepts arrays and sets',
-		[...compat.getSelectedTags(window, c1)].join(',') === 'Alpha'
-		&& compat.getSelectedTags(window, c2).size === 0);
+		[...compat.getTagSelection(window, c1)].join(',') === 'Alpha'
+		&& compat.getTagSelection(window, c2).size === 0);
 	const toggled = compat.toggleTagSelection(window, c2, 'Delta');
 	check('11: setTagSelection fallback notifies the component',
 		!!inst2.set && typeof inst2.set.has === 'function' && inst2.set.has('Delta')

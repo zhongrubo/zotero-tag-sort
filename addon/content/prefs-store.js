@@ -76,8 +76,9 @@ var ZoteroTagSortPrefs = {
 		return this.set("overviewColumnCount", preference);
 	},
 
-	getColumnWidths() {
-		const raw = this.get("overviewColumnWidths", "14,64,22");
+	// Parse either the persisted "14,64,22" string or a numeric array.
+	// Returns normalized proportions, or null when the value is invalid.
+	parseColumnWidths(raw) {
 		let parts = [];
 		if (typeof raw === "string") {
 			parts = raw.split(",").map((part) => Number(part.trim()));
@@ -90,7 +91,12 @@ var ZoteroTagSortPrefs = {
 			const total = parts.reduce((sum, value) => sum + value, 0);
 			return parts.map((value) => value / total);
 		}
-		return this.defaultWidths.slice();
+		return null;
+	},
+
+	getColumnWidths() {
+		return this.parseColumnWidths(this.get("overviewColumnWidths", "14,64,22"))
+			|| this.defaultWidths.slice();
 	},
 
 	saveColumnWidths(widths) {
@@ -159,16 +165,9 @@ var ZoteroTagSortPrefs = {
 			if (modes.indexOf(mode) === -1) this.setSortMode("alpha-asc");
 
 			const raw = this.get("overviewColumnWidths", "14,64,22");
-			let parts = [];
-			if (typeof raw === "string") {
-				parts = raw.split(",").map((part) => Number(part.trim()));
+			if (!this.parseColumnWidths(raw)) {
+				this.set("overviewColumnWidths", "14,64,22");
 			}
-			else if (Array.isArray(raw)) {
-				parts = raw.map(Number);
-			}
-			const widthsValid = parts.length === 3
-				&& parts.every((value) => Number.isFinite(value) && value > 0);
-			if (!widthsValid) this.set("overviewColumnWidths", "14,64,22");
 
 			let count = Number(this.get("overviewColumnCount", 1));
 			if (!Number.isFinite(count)) count = 1;
@@ -196,12 +195,6 @@ var ZoteroTagSortPrefs = {
 // Facade methods kept on the plugin object so callers do not depend on the
 // storage implementation.
 Object.assign(ZoteroTagSort, {
-	getBooleanPref(name, fallback) {
-		return this.prefs.getBoolean(name, fallback);
-	},
-	isEnabled() {
-		return this.prefs.isEnabled();
-	},
 	isButtonVisible(kind) {
 		return this.prefs.isButtonVisible(kind);
 	},

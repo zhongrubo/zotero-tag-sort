@@ -15,9 +15,6 @@ var ZoteroTagSort = {
 	rootURI: null,
 	initialized: false,
 
-	_patched: false,
-	_renderPatched: false,
-	_layoutPatched: false,
 	// Each window has its own tag-selector classes, and Zotero 11 keeps them
 	// private to the window's module loader. Track every prototype we patch so
 	// multiple windows/views can be restored independently on shutdown.
@@ -26,9 +23,6 @@ var ZoteroTagSort = {
 	_layoutDiscoveryPatches: [],
 
 	SORT_MODES: ["alpha-asc", "alpha-desc", "time-desc", "time-asc", "length-asc", "length-desc"],
-	PREF_SORT_MODE: "extensions.zotero-tag-sort.sortMode",
-	PREF_PREFIX: "extensions.zotero-tag-sort.",
-	PREF_SCHEMA_KEY: "extensions.zotero-tag-sort.prefSchemaVersion",
 	PREF_SCHEMA_VERSION: 2,
 	_prefObservers: [],
 
@@ -732,9 +726,6 @@ var ZoteroTagSort = {
 		this._sortPatches = [];
 		this._layoutPatches = [];
 		this._layoutDiscoveryPatches = [];
-		this._renderPatched = false;
-		this._layoutPatched = false;
-		this._patched = false;
 		this._retryLogged = false;
 	},
 

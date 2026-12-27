@@ -483,10 +483,6 @@
 	overflow: hidden;
 }
 
-.zotero-tag-sort-all-th-index .zotero-tag-sort-all-sort {
-	justify-content: center;
-}
-
 .zotero-tag-sort-all-static {
 	display: flex;
 	align-items: center;

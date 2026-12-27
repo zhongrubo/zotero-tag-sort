@@ -227,10 +227,6 @@ var ZoteroTagSortCompat = {
 		return selected;
 	},
 
-	getSelectedTags(window, container) {
-		return this.getTagSelection(window, container);
-	},
-
 	toggleTagSelection(window, container, tagName) {
 		const tagSelector = this.getTagSelectorInstance(window, container);
 		if (!tagSelector) return false;
@@ -637,9 +633,6 @@ Object.assign(ZoteroTagSort, {
 	},
 	forceLayoutRecompute(window, container) {
 		return this.compat.forceLayoutRecompute(window, container);
-	},
-	getAllTagLibraryIDs(window, container) {
-		return this.compat.getTagLibraryIDs(window, container);
 	},
 	async fetchAllTagCounts(window, container) {
 		return this.compat.fetchTagCounts(window, container);

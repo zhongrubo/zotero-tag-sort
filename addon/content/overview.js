@@ -635,10 +635,6 @@
 			state.tbodies.push(table.querySelector(".zotero-tag-sort-all-tbody"));
 			state.colgroups.push(table.querySelector("colgroup"));
 		}
-		state.wrapper.classList.toggle(
-			"zotero-tag-sort-all-multi-column",
-			state.columnCount > 1
-		);
 		this.applyOverviewColumnWidths(panel);
 	},
 	closeAllTagsPanel(window, container, restoreFocus) {

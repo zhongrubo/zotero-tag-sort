@@ -59,6 +59,14 @@
   contract test and a 22-check fake-object Zotero 7–10/11 compat contract test, and added a
   1k/5k/10k performance baseline script and recorded results.
 
+### 重构 / Refactor
+
+- 清理未使用的方法、常量、本地化字符串与 CSS 选择器（如未使用的排序提示文案、旧补丁状态标记、
+  无对应样式的多栏类名切换）；把列宽解析合并为共享函数，设置页的偏好保存逻辑改为统一的
+  `savePref()` helper，行为保持不变。
+  Removed unused methods, constants, i18n strings, and CSS selectors; shared column-width parsing
+  and unified settings-pane saves behind a small helper. No user-visible behavior change.
+
 ### 变更 / Changed
 
 - 顶栏把「标签数量 + 数字」与「已选标签数」「筛选后文献数」合并为同一行，用竖线分隔：

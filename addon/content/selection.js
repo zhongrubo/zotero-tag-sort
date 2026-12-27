@@ -26,12 +26,12 @@
 			const suffix = this.getSortBarSuffix(container);
 			const btn = doc.getElementById(this.getElementId("zotero-tag-sort-deselect-button", suffix));
 			if (!btn) return;
-			btn.disabled = this.compat.getSelectedTags(window, container).size === 0;
+			btn.disabled = this.compat.getTagSelection(window, container).size === 0;
 		}
 		catch (e) {}
 	},
 	getOverviewSelectedTags(window, container) {
-		return this.compat.getSelectedTags(window, container);
+		return this.compat.getTagSelection(window, container);
 	},
 	getOverviewFilteredItemCount(window, container) {
 		return this.compat.getFilteredItemCount(window, container);
