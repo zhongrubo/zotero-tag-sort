@@ -98,13 +98,15 @@ choosing a mode reorders both the sidebar and the open overview. The heading rea
 followed by a plain number, with identical font size, weight, and color. The sidebar Sort / Clear /
 Maximize buttons are also equal-width and all have icons.
 
-标签名称列不显示复选框。点击标签行的任意位置即可选中 / 取消选中，操作会与侧边栏标签筛选
+标签名称列不显示复选框。标签名称保持单行，超出列宽时显示省略号，鼠标悬停时通过文字气泡显示完整名称。
+点击标签行的任意位置即可选中 / 取消选中，操作会与侧边栏标签筛选
 同步；选中行的颜色和文字颜色与侧边栏的选中标签一致。标题栏的「取消选择」按钮可
 一次清除全部已选标签。标题栏的「分栏」按钮支持 **1–10 栏**显示：多栏时按序号逐栏
 填充，每栏都有自己的排序表头、可拖拽列宽和斑马纹背景。排序、选择和手动列宽在分栏切换后
 保持不变。
 
-The tag-name column has no checkboxes. Clicking anywhere on a tag row selects/deselects it in
+Tag names stay on one line: overflowing text is truncated with an ellipsis, and hovering shows
+the full name in a tooltip. The tag-name column has no checkboxes. Clicking anywhere on a tag row selects/deselects it in
 sync with the sidebar tag filter, and selected rows use the same colors as selected sidebar tags.
 The overview header's Clear button clears all selected tags. The Columns button offers
 **1–10 columns**; rows fill in index order, and every column keeps its own
@@ -256,8 +258,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.8.0
-git push origin v1.8.0
+git tag v1.8.1
+git push origin v1.8.1
 ```
 
 ---

@@ -475,8 +475,12 @@
 }
 
 .zotero-tag-sort-all-tag-name {
+	display: block;
+	width: 100%;
 	min-width: 0;
-	overflow-wrap: anywhere;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .zotero-tag-sort-all-empty {

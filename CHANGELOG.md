@@ -3,6 +3,15 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.8.1] - 2026-12-28
+
+### 改进 / Improved
+
+- 「显示全部」总览页的标签名称保持单行显示，不再换行；超出标签列宽度时用省略号截断，
+  鼠标悬停时通过文字气泡显示完整标签名。
+  Tag names in the overview stay on one line: overflowing text is truncated with an ellipsis,
+  and hovering shows the full name in a tooltip.
+
 ## [1.8.0] - 2026-12-28
 
 ### 改进 / Improved
@@ -233,6 +242,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.8.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.2...v1.7.0

@@ -1951,6 +1951,7 @@ var ZoteroTagSort = {
 			const nameText = doc.createElement("span");
 			nameText.className = "zotero-tag-sort-all-tag-name";
 			nameText.textContent = row.name;
+			nameText.title = row.name;
 			nameCell.appendChild(nameText);
 			const countCell = doc.createElement("td");
 			countCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-count";
