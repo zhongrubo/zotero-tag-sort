@@ -85,27 +85,29 @@ total width fixed, and persists the resulting proportions for the next time the 
 排序图标使用 Zotero 文献列表同款的 8px 箭头，只在当前排序列显示，升降序方向与文献列表一致。
 三列表头居中；序号与文献数量列内容居中，标签名称列内容左对齐。总览页同样使用浅灰 / 白色斑马纹背景。
 
-最大化页顶部右侧有 **「排序」「取消选择」「关闭」** 三个同宽同高的按钮，均带图标；「排序」在
-「取消选择」左侧，点击会打开与侧边栏相同的排序菜单，选择后侧边栏和当前总览页同步重排。顶部
-显示 **「标签数量」和纯数字**，两者的字号、字重与颜色相同。侧边栏的「排序」「取消选择」
-「最大化」三个按钮也等宽并都带图标。
+最大化页顶部右侧有 **「分栏」「排序」「取消选择」「关闭」** 四个同宽同高、带图标的按钮。
+「分栏」与「排序」按钮风格一致：点击打开单选菜单，分栏可选 **1–10 栏**。「排序」在「取消
+选择」左侧，点击会打开与侧边栏相同的排序菜单，选择后侧边栏和当前总览页同步重排。顶部显示
+**「标签数量」和纯数字**，两者的字号、字重与颜色相同。侧边栏的「排序」「取消选择」「最大化」
+三个按钮也等宽并都带图标。
 
-At the top-right of the maximized page, **Sort**, **Clear**, and **Close** are equal-sized buttons,
-all with icons. Sort sits to the left of Clear and opens the same sort menu as the sidebar;
+At the top-right of the maximized page, **Columns**, **Sort**, **Clear**, and **Close** are
+equal-sized buttons, all with icons. Columns uses the same style as Sort: it opens a radio menu
+with **1–10 columns**. Sort sits to the left of Clear and opens the same sort menu as the sidebar;
 choosing a mode reorders both the sidebar and the open overview. The heading reads **Tag count**
 followed by a plain number, with identical font size, weight, and color. The sidebar Sort / Clear /
 Maximize buttons are also equal-width and all have icons.
 
 标签名称列不显示复选框。点击标签行的任意位置即可选中 / 取消选中，操作会与侧边栏标签筛选
 同步；选中行的颜色和文字颜色与侧边栏的选中标签一致。标题栏的「取消选择」按钮可
-一次清除全部已选标签。标题栏的「分栏」下拉框支持 **1 / 2 / 3 栏**显示：多栏时按序号逐栏
+一次清除全部已选标签。标题栏的「分栏」按钮支持 **1–10 栏**显示：多栏时按序号逐栏
 填充，每栏都有自己的排序表头、可拖拽列宽和斑马纹背景。排序、选择和手动列宽在分栏切换后
 保持不变。
 
 The tag-name column has no checkboxes. Clicking anywhere on a tag row selects/deselects it in
 sync with the sidebar tag filter, and selected rows use the same colors as selected sidebar tags.
-The overview header's Clear button clears all selected tags. The Columns selector switches
-between **1 / 2 / 3 columns**; rows fill in index order, and every column keeps its own
+The overview header's Clear button clears all selected tags. The Columns button offers
+**1–10 columns**; rows fill in index order, and every column keeps its own
 sortable header, resizable column widths, and zebra stripes. Sorting, selection, and resized
 widths survive column-layout changes.
 
@@ -235,7 +237,7 @@ build.sh                     # 打包脚本
 | `extensions.zotero-tag-sort.sortMode` | `alpha-asc` | 排序模式 |
 | `extensions.zotero-tag-sort.enableTableLayout` | `true` | 单列表格化布局开关 |
 | `extensions.zotero-tag-sort.overviewColumnWidths` | `14,64,22` | 总览页三列宽度比例（序号,标签名称,文献数量）；也可直接拖动列头分隔线 |
-| `extensions.zotero-tag-sort.overviewColumnCount` | `1` | 总览页分栏数量（1 / 2 / 3），也可在总览页标题栏切换 |
+| `extensions.zotero-tag-sort.overviewColumnCount` | `1` | 总览页分栏数量（1–10），也可在总览页标题栏的「分栏」按钮中切换 |
 
 可在 Zotero 的 `about:config` 中修改。
 也可以在 Zotero「设置 → Zotero Tag Sort」中修改。Both can also be changed in
@@ -254,8 +256,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.7.1
-git push origin v1.7.1
+git tag v1.8.0
+git push origin v1.8.0
 ```
 
 ---

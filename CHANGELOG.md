@@ -3,6 +3,18 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.8.0] - 2026-12-28
+
+### 改进 / Improved
+
+- 最大化标签总览页的「分栏」控件改为与「排序」相同的按钮风格：带分栏图标，点击打开
+  单选菜单；按钮与「排序」「取消选择」「关闭」保持相同尺寸。
+  The Columns control now uses the same icon-button style as Sort: clicking opens a radio menu,
+  and the button shares the same size as Sort, Clear, and Close.
+- 分栏数量上限提升到 **10 栏**（1–10 栏可选），列宽与其他设置在所有栏之间保持一致。
+  Raised the column limit to **10 columns** (choose 1–10); widths and other settings stay in sync
+  across all columns.
+
 ## [1.7.1] - 2026-12-28
 
 ### 改进 / Improved
@@ -221,6 +233,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.8.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.2...v1.7.0
 [1.6.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.1...v1.6.2
