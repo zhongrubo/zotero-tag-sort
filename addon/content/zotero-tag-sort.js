@@ -1760,6 +1760,7 @@ var ZoteroTagSort = {
 			const tbody = state.tbodies[targetIndex];
 			const tr = doc.createElement("tr");
 			tr.className = "zotero-tag-sort-all-row";
+			tr.__zoteroTagSortName = row.name;
 			tr.setAttribute(
 				"aria-selected",
 				selected.has(row.name) ? "true" : "false"
@@ -1767,8 +1768,7 @@ var ZoteroTagSort = {
 			if (selected.has(row.name)) tr.classList.add("selected");
 			tr.addEventListener("click", (ev) => {
 				// Match the sidebar tag rows: clicking anywhere on a tag row
-				// toggles it, with the native checkbox/label handling its own
-				// click so the toggle is not applied twice.
+				// toggles it immediately.
 				if (ev.target && ev.target.closest
 						&& ev.target.closest("input, label, button, a, select")) {
 					return;
@@ -1785,28 +1785,10 @@ var ZoteroTagSort = {
 			indexCell.textContent = String(i + 1);
 			const nameCell = doc.createElement("td");
 			nameCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-name";
-			const label = doc.createElement("label");
-			label.className = "zotero-tag-sort-all-tag-label";
-			const checkbox = doc.createElement("input");
-			checkbox.type = "checkbox";
-			checkbox.className = "zotero-tag-sort-all-checkbox";
-			checkbox.checked = selected.has(row.name);
-			checkbox.__zoteroTagSortName = row.name;
-			checkbox.setAttribute("aria-label", row.name);
-			checkbox.addEventListener("change", () => {
-				this.toggleOverviewTagSelection(
-					state.window,
-					state.container,
-					panel,
-					row.name
-				);
-			});
 			const nameText = doc.createElement("span");
 			nameText.className = "zotero-tag-sort-all-tag-name";
 			nameText.textContent = row.name;
-			label.appendChild(checkbox);
-			label.appendChild(nameText);
-			nameCell.appendChild(label);
+			nameCell.appendChild(nameText);
 			const countCell = doc.createElement("td");
 			countCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-count";
 			countCell.textContent = String(row.count);
@@ -1841,15 +1823,11 @@ var ZoteroTagSort = {
 		if (!state) return;
 		const selected = this.getOverviewSelectedTags(window, state.container);
 		state.selectedTags = selected;
-		for (const checkbox of panel.querySelectorAll(".zotero-tag-sort-all-checkbox")) {
-			const name = checkbox.__zoteroTagSortName;
+		for (const row of panel.querySelectorAll(".zotero-tag-sort-all-row")) {
+			const name = row.__zoteroTagSortName;
 			const checked = selected.has(name);
-			if (checkbox.checked !== checked) checkbox.checked = checked;
-			const row = checkbox.closest("tr");
-			if (row) {
-				row.classList.toggle("selected", checked);
-				row.setAttribute("aria-selected", checked ? "true" : "false");
-			}
+			row.classList.toggle("selected", checked);
+			row.setAttribute("aria-selected", checked ? "true" : "false");
 		}
 		if (state.clear) state.clear.disabled = selected.size === 0;
 	},

@@ -81,18 +81,17 @@ hit area, `col-resize` cursor). Dragging changes the two adjacent columns only, 
 total width fixed, and persists the resulting proportions for the next time the page opens.
 
 点击列头可按标签名称或文献数量排序，再次点击切换方向；点击「序号」恢复标签栏当前排序。
-三列的表头与单元格内容全部居中对齐（序号、标签名称、文献数量），总览页同样使用浅灰 / 白色斑马纹背景。
+三列表头居中；序号与文献数量列内容居中，标签名称列内容左对齐。总览页同样使用浅灰 / 白色斑马纹背景。
 
-每个标签行前有复选框，选中 / 取消选择会与侧边栏标签筛选同步；标题栏的「取消选择」按钮可
+标签名称列不显示复选框。点击标签行的任意位置即可选中 / 取消选中，操作会与侧边栏标签筛选
+同步；选中行的颜色和文字颜色与侧边栏的选中标签一致。标题栏的「取消选择」按钮可
 一次清除全部已选标签。标题栏的「分栏」下拉框支持 **1 / 2 / 3 栏**显示：多栏时按序号逐栏
 填充，每栏都有自己的排序表头、可拖拽列宽和斑马纹背景。排序、选择和手动列宽在分栏切换后
 保持不变。
 
-点击标签行的任意位置（或复选框）即可选中 / 取消选中，并在背景中立即筛选右侧的文献列表；
-选中行的颜色和文字颜色与侧边栏的选中标签一致。
-
-Each row has a checkbox that selects/deselects the tag in sync with the sidebar tag filter;
-the overview header's Clear button clears all selected tags. The Columns selector switches
+The tag-name column has no checkboxes. Clicking anywhere on a tag row selects/deselects it in
+sync with the sidebar tag filter, and selected rows use the same colors as selected sidebar tags.
+The overview header's Clear button clears all selected tags. The Columns selector switches
 between **1 / 2 / 3 columns**; rows fill in index order, and every column keeps its own
 sortable header, resizable column widths, and zebra stripes. Sorting, selection, and resized
 widths survive column-layout changes.
@@ -240,8 +239,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.6.1
-git push origin v1.6.1
+git tag v1.6.2
+git push origin v1.6.2
 ```
 
 ---

@@ -3,6 +3,15 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.6.2] - 2026-12-28
+
+### 改进 / Improved
+
+- 「显示全部」总览页的标签名称列移除复选框，标签文字左对齐；仍可点击标签行任意位置
+  选中 / 取消选中并立即筛选文献。
+  Removed the checkbox from the overview tag-name column and left-aligned tag names. Clicking
+  anywhere on a row still selects/deselects the tag and filters items immediately.
+
 ## [1.6.1] - 2026-12-28
 
 ### 改进 / Improved
@@ -182,6 +191,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.6.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.5.2...v1.6.0
 [1.5.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.5.1...v1.5.2

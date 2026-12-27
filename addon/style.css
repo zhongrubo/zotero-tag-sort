@@ -443,22 +443,7 @@
 }
 
 .zotero-tag-sort-all-cell-name {
-	text-align: center;
-}
-
-.zotero-tag-sort-all-tag-label {
-	display: inline-flex;
-	align-items: flex-start;
-	justify-content: center;
-	gap: 6px;
-	max-width: 100%;
-	cursor: pointer;
 	text-align: left;
-}
-
-.zotero-tag-sort-all-checkbox {
-	flex: 0 0 auto;
-	margin: 2px 0 0;
 }
 
 .zotero-tag-sort-all-tag-name {
