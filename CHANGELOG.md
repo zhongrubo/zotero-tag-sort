@@ -3,6 +3,17 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.1.1] - 2026-12-27
+
+### 修复 / Fixed
+
+- 调整排序栏的左右内边距与按钮的默认负外边距：排序按钮左边缘与标签线框左侧对齐，
+  「取消选择」按钮右边缘与标签线框右侧对齐。
+  Aligned the sort button's left edge and the clear-selection button's right edge with the
+  tag wireframe.
+- 右侧内边距按平台滚动条宽度计算，适配 Windows / macOS / Linux 的滚动条差异。
+  The right inset now follows the platform scrollbar width.
+
 ## [1.1.0] - 2026-12-27
 
 正式适配 Zotero 11 的版本。
@@ -59,6 +70,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.1.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/zhongrubo/zotero-tag-sort/releases/tag/v1.0.1

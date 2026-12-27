@@ -20,7 +20,10 @@
 	align-items: center;
 	gap: 8px;
 	min-height: 32px;
-	padding: 3px 8px;
+	/* JS refines the right inset for the platform scrollbar width so the
+	 * two buttons line up with the tag wireframe edges (left 8px; right
+	 * 10px + scrollbar width). */
+	padding: 3px 16px 3px 8px;
 	overflow: hidden;
 	border-bottom: var(--material-panedivider);
 	background-color: transparent;
@@ -36,7 +39,8 @@
 	align-items: center;
 	justify-content: center; /* center text inside the box */
 	flex: 1 1 0;            /* both boxes always equal width */
-	min-width: 88px;        /* keep the label readable */
+	min-width: 0;           /* let both buttons fit between the tag edges */
+	margin: 0;              /* clear Zotero's negative default button margin */
 	gap: 6px;
 	border: var(--material-border);
 	border-radius: 6px;
@@ -51,7 +55,7 @@
 .tag-selector-sort-button {
 	max-width: 100%;
 	margin: 0;
-	padding: 3px 10px;
+	padding: 3px 7px;
 	color: var(--fill-primary);
 }
 
@@ -105,7 +109,7 @@
 /* ---------------- Deselect (clear selection) button ---------------- */
 
 .tag-selector-deselect-button {
-	padding: 3px 10px;
+	padding: 3px 7px;
 	color: var(--fill-secondary);
 }
 

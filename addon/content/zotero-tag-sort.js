@@ -906,6 +906,29 @@ var ZoteroTagSort = {
 		return base + (suffix || "");
 	},
 
+	// The table rows start at x=8 and have width `paneWidth - 18 - scrollbar`.
+	// Therefore their right edge sits `10 + scrollbar` px from the selector's
+	// right edge. Match those two insets in the sort bar so the sort button's
+	// left border and the deselect button's right border line up with the tag
+	// wireframe, on every platform's scrollbar width.
+	getSortBarInsets() {
+		let scrollbarWidth = 12;
+		try {
+			scrollbarWidth = Math.max(Zotero.Utilities.Internal.getScrollbarWidth(), 6);
+		}
+		catch (e) {}
+		return {
+			left: 8,
+			right: 10 + scrollbarWidth,
+		};
+	},
+
+	applySortBarInsets(bar) {
+		const insets = this.getSortBarInsets();
+		bar.style.paddingLeft = insets.left + "px";
+		bar.style.paddingRight = insets.right + "px";
+	},
+
 	injectSortBar(window, container) {
 		if (!container) {
 			// Every library view has its own container/React root in Zotero 11.
@@ -930,6 +953,7 @@ var ZoteroTagSort = {
 			bar = this.createSortBar(doc, window, suffix);
 			container.insertBefore(bar, container.firstChild);
 		}
+		this.applySortBarInsets(bar);
 		this.updateSortButtonLabel(doc, suffix);
 		this.updateDeselectButton(window, container);
 		container.classList.toggle("zotero-tag-sort-table", this.isTableLayoutEnabled());
