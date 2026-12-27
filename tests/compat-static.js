@@ -88,7 +88,7 @@ for (const name of modules) {
 	check('no Zotero internals outside compat.js: ' + name, hits.length === 0, hits);
 }
 const compatSource = read(path.join(CONTENT, 'compat.js'));
-for (const name of ['getLibraryViews', 'getTagSelectorInstance', 'getSortClass', 'getTagLibraryIDs', 'fetchTagCounts', 'getFilteredItemCount', 'isTagSelectorNode', 'isShowAutomaticTags', 'setShowAutomaticTags', 'runTagAction', 'renameTag', 'deleteTags', 'deleteAutomaticTags']) {
+for (const name of ['getLibraryViews', 'getTagSelectorInstance', 'getSortClass', 'getTagLibraryIDs', 'fetchTagCounts', 'getFilteredItemCount', 'isTagSelectorNode', 'isShowAutomaticTags', 'setShowAutomaticTags', 'runTagAction', 'deleteTags', 'deleteAutomaticTags']) {
 	check('compat.js provides ' + name, new RegExp('\\b' + name + '\\(').test(compatSource));
 }
 check('SQL tags/itemTags/deletedItems access only in compat.js',

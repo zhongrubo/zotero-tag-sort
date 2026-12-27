@@ -414,51 +414,6 @@ var ZoteroTagSortCompat = {
 		}
 	},
 
-	// Rename a tag in every library in scope. Zotero.Tags.rename() moves item
-	// associations and colors; color-only tags are handled separately.
-	async renameTag(window, container, oldName, newName) {
-		const from = String(oldName || "").trim();
-		const to = String(newName || "").trim();
-		if (!from || !to || from === to) return false;
-		const libraryIDs = this.getTagLibraryIDs(window, container);
-		const inst = this.getTagSelectorInstance(window, container);
-		for (const libraryID of libraryIDs) {
-			let tagID = null;
-			try {
-				tagID = Zotero.Tags.getID(from);
-			}
-			catch (e) {}
-			if (tagID) {
-				try {
-					await Zotero.Tags.rename(libraryID, from, to);
-				}
-				catch (e) {}
-			}
-			else {
-				try {
-					const colorData = Zotero.Tags.getColor(libraryID, from);
-					if (colorData) {
-						await Zotero.Tags.setColor(libraryID, from, false);
-						await Zotero.Tags.setColor(libraryID, to, colorData.color);
-					}
-				}
-				catch (e) {}
-			}
-		}
-		if (inst && inst.selectedTags && typeof inst.selectedTags.has === "function"
-				&& inst.selectedTags.has(from)) {
-			inst.selectedTags.delete(from);
-			inst.selectedTags.add(to);
-			if (inst.props && typeof inst.props.onSelection === "function") {
-				try {
-					inst.props.onSelection(inst.selectedTags);
-				}
-				catch (e) {}
-			}
-		}
-		return true;
-	},
-
 	// Run one of the native tag-selector dialogs (assign color, rename, split,
 	// delete) for a tag picked in the overview. The native implementation reads
 	// the target tag from `instance.contextTag == { name }`.
