@@ -142,12 +142,12 @@
 		countBox.appendChild(summary);
 		countBox.appendChild(countSeparator);
 		countBox.appendChild(status);
+		const headerRight = doc.createElement("div");
+		headerRight.className = "zotero-tag-sort-all-header-right";
 		header.appendChild(actions);
 		header.appendChild(countBox);
-		header.appendChild(close);
+		header.appendChild(headerRight);
 
-		const searchRow = doc.createElement("div");
-		searchRow.className = "zotero-tag-sort-all-search-row";
 		const searchInput = doc.createElement("input");
 		searchInput.type = "search";
 		searchInput.className = "zotero-tag-sort-all-search";
@@ -161,7 +161,9 @@
 			currentState.searchQuery = searchInput.value;
 			this.renderAllTagsPanel(panel);
 		});
-		searchRow.appendChild(searchInput);
+		// Search sits immediately to the left of the Close button on the same line.
+		headerRight.appendChild(searchInput);
+		headerRight.appendChild(close);
 
 		const wrapper = doc.createElement("div");
 		wrapper.className = "zotero-tag-sort-all-table-wrap";
@@ -170,7 +172,6 @@
 		tooltip.setAttribute("role", "tooltip");
 		tooltip.hidden = true;
 		panel.appendChild(header);
-		panel.appendChild(searchRow);
 		panel.appendChild(wrapper);
 		panel.appendChild(tooltip);
 

@@ -254,22 +254,29 @@
 	line-height: 1.3;
 }
 
-.zotero-tag-sort-all-search-row {
-	flex: 0 0 auto;
-	padding: 6px 12px;
-	box-sizing: border-box;
-	border-bottom: var(--material-panedivider);
-	background-color: var(--material-background, #ffffff);
+/* Search sits in the header, directly to the left of the Close button. */
+.zotero-tag-sort-all-header-right {
+	justify-self: end;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+	min-width: 0;
+	max-width: 100%;
 }
 
 .zotero-tag-sort-all-search {
 	-moz-appearance: none;
 	appearance: none;
 	display: block;
-	width: 100%;
+	flex: 0 1 180px;
+	width: 180px;
+	height: 28px;
+	min-width: 0;
+	max-width: 220px;
 	box-sizing: border-box;
 	margin: 0;
-	padding: 5px 8px;
+	padding: 2px 8px;
 	border: var(--material-border);
 	border-radius: 6px;
 	background-color: var(--material-background, #ffffff);
@@ -375,9 +382,12 @@
 	.zotero-tag-sort-all-actions {
 		order: 1;
 	}
-	.zotero-tag-sort-all-close {
+	.zotero-tag-sort-all-header-right {
 		order: 2;
 		margin-left: auto;
+	}
+	.zotero-tag-sort-all-close {
+		margin-left: 0;
 	}
 	.zotero-tag-sort-all-count {
 		order: 3;

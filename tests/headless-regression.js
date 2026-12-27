@@ -143,7 +143,8 @@ var RegressionProbe = {
       const summary=panel.querySelector('.zotero-tag-sort-all-summary');
       check('tag count label', title.textContent === '标签数量', title.textContent);
       check('label/count typography match', w.getComputedStyle(title).fontSize === w.getComputedStyle(summary).fontSize && w.getComputedStyle(title).fontWeight === w.getComputedStyle(summary).fontWeight, [w.getComputedStyle(title).fontSize, w.getComputedStyle(summary).fontSize]);
-      check('three left buttons before close in DOM', actions.children.length === 3 && actions.children[0].classList.contains('zotero-tag-sort-all-columns-button') && actions.children[1].classList.contains('zotero-tag-sort-all-sort-action') && actions.children[2].classList.contains('zotero-tag-sort-all-clear') && actions.nextElementSibling === countBox && countBox.nextElementSibling === close, [...actions.children].map(b=>b.className));
+      const headerRight=header.querySelector('.zotero-tag-sort-all-header-right');
+      check('three left buttons before close in DOM', actions.children.length === 3 && actions.children[0].classList.contains('zotero-tag-sort-all-columns-button') && actions.children[1].classList.contains('zotero-tag-sort-all-sort-action') && actions.children[2].classList.contains('zotero-tag-sort-all-clear') && actions.nextElementSibling === countBox && countBox.nextElementSibling === headerRight && headerRight.contains(close) && headerRight.lastElementChild === close && !!headerRight.querySelector('.zotero-tag-sort-all-search'), [...actions.children].map(b=>b.className));
       const actionWidths=[...actions.children].map(b=>+b.getBoundingClientRect().width.toFixed(1));
       check('left action buttons equal width', actionWidths.every(v=>Math.abs(v-actionWidths[0])<0.5), actionWidths);
       // Force a desktop-width pane to verify the three-zone grid (the headless
@@ -157,6 +158,9 @@ var RegressionProbe = {
       check('close right-aligned', Math.abs(xr.right - (hr.right - parseFloat(hs.paddingRight))) <= 1.5, {closeRight:xr.right, expected:hr.right - parseFloat(hs.paddingRight)});
       check('tag count horizontally centered', Math.abs((cr.left+cr.width/2)-(hr.left+hr.width/2)) <= 2, {countCenter:(cr.left+cr.width/2), headerCenter:(hr.left+hr.width/2)});
       check('close is a rounded square', Math.abs(xr.width-xr.height)<=0.5 && xr.width<=30 && parseFloat(w.getComputedStyle(close).borderRadius)>0, {width:xr.width, height:xr.height, radius:w.getComputedStyle(close).borderRadius});
+      const headerSearch=panel.querySelector('.zotero-tag-sort-all-search');
+      const shr=headerSearch.getBoundingClientRect(), xrNarrow=close.getBoundingClientRect(), hrNarrow=header.getBoundingClientRect();
+      check('search box shares the Close row and sits directly left of it', Math.abs((shr.top+shr.height/2)-(xrNarrow.top+xrNarrow.height/2)) <= 1.5 && shr.right <= xrNarrow.left && xrNarrow.left - shr.right >= 0 && xrNarrow.left - shr.right <= 10 && xrNarrow.right <= hrNarrow.right - parseFloat(hs.paddingRight) + 1.5, {search:[shr.x,shr.y,shr.width,shr.height], close:[xrNarrow.x,xrNarrow.y,xrNarrow.width,xrNarrow.height]});
       panel.setAttribute('style', oldStyle); if (!oldStyle) panel.removeAttribute('style'); await this.sleep(250);
       const status=()=>panel.querySelector('.zotero-tag-sort-all-status').textContent;
       check('initial filter status visible', status().includes('已选 0 个标签') && status().includes('筛选后 2 篇'), status());
@@ -241,7 +245,7 @@ var RegressionProbe = {
       // Search filters by tag name, keeps the selection, and shows an empty state.
       const searchInput=panel.querySelector('.zotero-tag-sort-all-search');
       const setSearch=(value)=>{ searchInput.value=value; searchInput.dispatchEvent(new w.Event('input',{bubbles:true})); };
-      check('overview has a tag-name search box', !!searchInput && searchInput.type === 'search', searchInput && searchInput.getAttribute('aria-label'));
+      check('overview has a tag-name search box in the header', !!searchInput && searchInput.type === 'search' && searchInput.closest('.zotero-tag-sort-all-header') === header && searchInput.getAttribute('aria-label') === '搜索标签名称…', searchInput && searchInput.getAttribute('aria-label'));
       if (searchInput) {
         setSearch('Alpha'); await this.sleep(200);
         check('search narrows rows by tag name', rows().length === 1 && names()[0] === 'Alpha', names());

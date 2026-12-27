@@ -107,23 +107,25 @@ the full index.
 三列表头居中；序号与文献数量列内容居中，标签名称列内容左对齐。总览页同样使用浅灰 / 白色斑马纹背景。
 
 最大化页顶栏分为三块：左侧依次是 **「分栏」「排序」「取消选择」** 三个等宽、等高的图标按钮
-（「分栏」「排序」点击后打开单选菜单，分栏可选 **自动** 或 **1–10 栏**）；右侧是 **正方形圆角「关闭」**
-按钮；中间顶部居中显示 **「标签数量」和纯数字**。数量、已选标签数与筛选后文献数合并在同一行，
+（「分栏」「排序」点击后打开单选菜单，分栏可选 **自动** 或 **1–10 栏**）；右侧是 **搜索框** 与
+**正方形圆角「关闭」** 按钮，两者位于同一行，搜索框紧邻关闭按钮左侧；中间顶部居中显示
+**「标签数量」和纯数字**。数量、已选标签数与筛选后文献数合并在同一行，
 用竖线分隔：**标签数量 826 | 已选 0 个标签 | 筛选后 37 篇**（记录加载时数量处显示「正在加载标签…」）。
 窗口较窄时，这一整行会自动换到第二行居中。侧边栏的「排序」「取消选择」「最大化」三个按钮也等宽并都带图标。
 
 The overview header has three zones: three equal-width icon buttons **Columns**, **Sort**, and
-**Clear** on the left; a **rounded-square Close** button on the right; and a centered one-line
+**Clear** on the left; a **search box** and a **rounded-square Close** button on the right, on the
+same row with the search box immediately left of Close; and a centered one-line
 summary: **Tag count 826 | 0 selected | 37 items after filtering** (the count shows
 "Loading tags…" while loading). On narrow panes that whole line wraps to a second centered line.
 The comma-separated status uses vertical bars, never middle dots. The sidebar Sort / Clear /
 Maximize buttons are also equal-width and all have icons.
 
-顶栏下方新增**搜索框**：按标签名称做不区分大小写的包含匹配，输入后立即筛选总览页的行；
+顶栏右侧、**关闭按钮左侧的搜索框**：按标签名称做不区分大小写的包含匹配，输入后立即筛选总览页的行；
 没有匹配时显示「没有匹配的标签」。搜索不改变已选标签、排序或列宽，清空搜索即恢复全部标签。
-A **search box** below the header filters the overview rows by tag name (case-insensitive
-substring) as you type; with no match it shows “No matching tags”. Searching keeps the
-selection, sort, and column widths, and clearing restores all tags.
+A **search box** in the header, immediately left of the Close button, filters the overview rows
+by tag name (case-insensitive substring) as you type; with no match it shows “No matching
+tags”. Searching keeps the selection, sort, and column widths, and clearing restores all tags.
 
 标签名称列不显示复选框。标签名称保持单行，超出列宽时显示省略号，悬停或键盘聚焦时通过文字气泡显示完整名称。
 点击标签行的任意位置即可选中 / 取消选中，也可以 Tab 聚焦后按 Enter / 空格切换；聚焦后还可用 ↑ / ↓ / Home / End 在行间移动；操作会与侧边栏标签筛选
@@ -336,7 +338,7 @@ git push origin v2.0.0
 构建并运行无头 Zotero 回归测试（macOS 默认路径；其他平台用 `ZOTERO_BIN` 指定 Zotero 可执行文件）：
 
 ```sh
-node tests/headless-regression.js   # 62 项无头运行时检查（需本机 Zotero）
+node tests/headless-regression.js   # 63 项无头运行时检查（需本机 Zotero）
 node tests/compat-static.js         # 50 项兼容层 / 模块化静态检查
 node tests/compat-contract.js       # 22 项 Zotero 7/10 与 Zotero 11 兼容层契约检查（无需 Zotero）
 node tests/performance-baseline.js  # 1k / 5k / 10k 标签性能基线（需本机 Zotero）
