@@ -3,6 +3,22 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.6.0] - 2026-12-28
+
+### 新增 / Added
+
+- 「显示全部」总览页的每个标签行新增复选框，可直接选择、取消选择标签，效果与侧边栏标签
+  筛选完全同步；总览页标题栏新增「取消选择」按钮，可一次清除全部已选标签。
+  Every overview row now has a checkbox that selects/deselects tags in sync with the sidebar
+  tag selector. The overview header also has a Clear button to clear all selected tags.
+- 总览页支持 **1 / 2 / 3 栏显示**：可在标题栏的「分栏」下拉框切换。多栏时按序号连续、
+  逐栏填充标签行，每栏都有相同的排序表头、拖拽列宽与斑马纹背景。
+  Added a Columns selector (1 / 2 / 3) to the overview header. In multi-column mode rows fill
+  columns in index order; every column keeps the sortable header, resizable widths, and zebra rows.
+- 排序、选择和列宽调整在切换分栏后保持；手动列宽比例会同步应用到所有栏。
+  Sorting, selection, and resized widths are preserved when switching column layouts; manual
+  width ratios apply to all columns.
+
 ## [1.5.2] - 2026-12-28
 
 ### 修复 / Fixed
@@ -156,6 +172,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.6.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.5.2...v1.6.0
 [1.5.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.4.1...v1.5.0

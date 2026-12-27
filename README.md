@@ -83,6 +83,17 @@ total width fixed, and persists the resulting proportions for the next time the 
 点击列头可按标签名称或文献数量排序，再次点击切换方向；点击「序号」恢复标签栏当前排序。
 三列的表头与单元格内容全部居中对齐（序号、标签名称、文献数量），总览页同样使用浅灰 / 白色斑马纹背景。
 
+每个标签行前有复选框，选中 / 取消选择会与侧边栏标签筛选同步；标题栏的「取消选择」按钮可
+一次清除全部已选标签。标题栏的「分栏」下拉框支持 **1 / 2 / 3 栏**显示：多栏时按序号逐栏
+填充，每栏都有自己的排序表头、可拖拽列宽和斑马纹背景。排序、选择和手动列宽在分栏切换后
+保持不变。
+
+Each row has a checkbox that selects/deselects the tag in sync with the sidebar tag filter;
+the overview header's Clear button clears all selected tags. The Columns selector switches
+between **1 / 2 / 3 columns**; rows fill in index order, and every column keeps its own
+sortable header, resizable column widths, and zebra stripes. Sorting, selection, and resized
+widths survive column-layout changes.
+
 The **Show all** button to the right of Sort and Clear opens an all-tags overview in the
 item-list area. The page matches that area's size and follows its width and height. It shows
 No., Tag name, and Items columns; click a column header to sort by name or item count (click
@@ -207,6 +218,7 @@ build.sh                     # 打包脚本
 | `extensions.zotero-tag-sort.sortMode` | `alpha-asc` | 排序模式 |
 | `extensions.zotero-tag-sort.enableTableLayout` | `true` | 单列表格化布局开关 |
 | `extensions.zotero-tag-sort.overviewColumnWidths` | `14,64,22` | 总览页三列宽度比例（序号,标签名称,文献数量）；也可直接拖动列头分隔线 |
+| `extensions.zotero-tag-sort.overviewColumnCount` | `1` | 总览页分栏数量（1 / 2 / 3），也可在总览页标题栏切换 |
 
 可在 Zotero 的 `about:config` 中修改。
 也可以在 Zotero「设置 → Zotero Tag Sort」中修改。Both can also be changed in
@@ -225,8 +237,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.5.2
-git push origin v1.5.2
+git tag v1.6.0
+git push origin v1.6.0
 ```
 
 ---

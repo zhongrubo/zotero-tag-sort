@@ -55,6 +55,8 @@ var ZoteroTagSort = {
 			sortByOrderTitle: "恢复标签栏当前排序",
 			sortByNameTitle: "按标签名称排序",
 			sortByCountTitle: "按文献数量排序",
+			columnsLabel: "分栏",
+			columnOption: "{count} 栏",
 		},
 		en: {
 			sortTitle: "Sort tags",
@@ -82,6 +84,8 @@ var ZoteroTagSort = {
 			sortByOrderTitle: "Restore the tag bar's current order",
 			sortByNameTitle: "Sort by tag name",
 			sortByCountTitle: "Sort by item count",
+			columnsLabel: "Columns",
+			columnOption: "{count} columns",
 		},
 	},
 
@@ -1036,6 +1040,8 @@ var ZoteroTagSort = {
 				for (const m of mutations) {
 					if (m.type === "attributes" && m.attributeName === "class") {
 						this.updateDeselectButton(window, container);
+						const panel = this.getAllTagsPanel(window, container);
+						if (panel) this.updateOverviewSelection(window, panel);
 						break;
 					}
 				}
@@ -1358,12 +1364,112 @@ var ZoteroTagSort = {
 			ev.stopPropagation();
 			this.closeAllTagsPanel(window, container, true);
 		});
+
+		const controls = doc.createElement("div");
+		controls.className = "zotero-tag-sort-all-controls";
+		const columnSelect = doc.createElement("select");
+		columnSelect.id = this.getElementId("zotero-tag-sort-all-columns", suffix);
+		columnSelect.className = "zotero-tag-sort-all-columns";
+		columnSelect.title = this.t("columnsLabel");
+		columnSelect.setAttribute("aria-label", this.t("columnsLabel"));
+		for (const count of [1, 2, 3]) {
+			const option = doc.createElement("option");
+			option.value = String(count);
+			option.textContent = this.t("columnOption").replace("{count}", String(count));
+			columnSelect.appendChild(option);
+		}
+		const columnLabel = doc.createElement("label");
+		columnLabel.className = "zotero-tag-sort-all-columns-label";
+		columnLabel.setAttribute("for", columnSelect.id);
+		columnLabel.textContent = this.t("columnsLabel");
+
+		const clear = doc.createElement("button");
+		clear.id = this.getElementId("zotero-tag-sort-all-clear", suffix);
+		clear.className = "zotero-tag-sort-all-clear";
+		clear.type = "button";
+		clear.textContent = this.t("deselect");
+		clear.title = this.t("deselectTitle");
+		clear.disabled = true;
+		clear.addEventListener("click", (ev) => {
+			ev.preventDefault();
+			ev.stopPropagation();
+			this.deselectAll(window, suffix);
+			const currentPanel = this.getAllTagsPanel(window, container);
+			if (currentPanel) this.updateOverviewSelection(window, currentPanel);
+		});
+		controls.appendChild(columnLabel);
+		controls.appendChild(columnSelect);
+		controls.appendChild(clear);
+		controls.appendChild(close);
+
 		header.appendChild(title);
 		header.appendChild(summary);
-		header.appendChild(close);
+		header.appendChild(controls);
 
 		const wrapper = doc.createElement("div");
 		wrapper.className = "zotero-tag-sort-all-table-wrap";
+		panel.appendChild(header);
+		panel.appendChild(wrapper);
+
+		panel.addEventListener("keydown", (ev) => {
+			if (ev.key === "Escape") {
+				ev.preventDefault();
+				ev.stopPropagation();
+				this.closeAllTagsPanel(window, container, true);
+			}
+		});
+		const state = {
+			container,
+			window,
+			suffix,
+			summary,
+			close,
+			clear,
+			columnSelect,
+			wrapper,
+			tables: [],
+			tbodies: [],
+			colgroups: [],
+			tags: null,
+			sortKey: "order",
+			sortDir: 1,
+			columnWidths: this.getOverviewColumnWidths(),
+			columnCount: this.getOverviewColumnCount(),
+			selectedTags: new Set(),
+			resizeCleanup: null,
+		};
+		panel.__zoteroTagSortState = state;
+		columnSelect.value = String(state.columnCount);
+		columnSelect.addEventListener("change", () => {
+			this.setOverviewColumnCount(
+				window,
+				container,
+				panel,
+				Number(columnSelect.value)
+			);
+		});
+		this.buildOverviewTables(panel);
+
+		itemsPane.appendChild(panel);
+		itemsPane.classList.add("zotero-tag-sort-items-pane");
+		const showAllBtn = doc.getElementById(
+			this.getElementId("zotero-tag-sort-show-all-button", suffix)
+		);
+		if (showAllBtn) {
+			showAllBtn.classList.add("active");
+			showAllBtn.setAttribute("aria-expanded", "true");
+		}
+		this.updateAllTagsSortHeaders(panel);
+		this.updateOverviewSelection(window, panel);
+		try {
+			close.focus();
+		}
+		catch (e) {}
+		this.loadAllTagsPanel(window, container, panel);
+	},
+
+	createOverviewTable(window, container, panel) {
+		const doc = window.document;
 		const table = doc.createElement("table");
 		table.className = "zotero-tag-sort-all-table";
 		const colgroup = doc.createElement("colgroup");
@@ -1427,48 +1533,70 @@ var ZoteroTagSort = {
 		const tbody = doc.createElement("tbody");
 		tbody.className = "zotero-tag-sort-all-tbody";
 		table.appendChild(tbody);
-		wrapper.appendChild(table);
-		panel.appendChild(header);
-		panel.appendChild(wrapper);
+		return table;
+	},
 
-		panel.addEventListener("keydown", (ev) => {
-			if (ev.key === "Escape") {
-				ev.preventDefault();
-				ev.stopPropagation();
-				this.closeAllTagsPanel(window, container, true);
-			}
-		});
-		panel.__zoteroTagSortState = {
-			container,
-			window,
-			suffix,
-			summary,
-			tbody,
-			close,
-			colgroup,
-			tags: null,
-			sortKey: "order",
-			sortDir: 1,
-			columnWidths: this.getOverviewColumnWidths(),
-			resizeCleanup: null,
-		};
-		this.applyOverviewColumnWidths(panel);
-
-		itemsPane.appendChild(panel);
-		itemsPane.classList.add("zotero-tag-sort-items-pane");
-		const showAllBtn = doc.getElementById(
-			this.getElementId("zotero-tag-sort-show-all-button", suffix)
-		);
-		if (showAllBtn) {
-			showAllBtn.classList.add("active");
-			showAllBtn.setAttribute("aria-expanded", "true");
+	buildOverviewTables(panel) {
+		const state = panel.__zoteroTagSortState;
+		if (!state) return;
+		while (state.wrapper.firstChild) state.wrapper.removeChild(state.wrapper.firstChild);
+		state.tables = [];
+		state.tbodies = [];
+		state.colgroups = [];
+		for (let i = 0; i < state.columnCount; i++) {
+			const table = this.createOverviewTable(state.window, state.container, panel);
+			state.wrapper.appendChild(table);
+			state.tables.push(table);
+			state.tbodies.push(table.querySelector(".zotero-tag-sort-all-tbody"));
+			state.colgroups.push(table.querySelector("colgroup"));
 		}
-		this.updateAllTagsSortHeaders(panel);
+		state.wrapper.classList.toggle(
+			"zotero-tag-sort-all-multi-column",
+			state.columnCount > 1
+		);
+		this.applyOverviewColumnWidths(panel);
+	},
+
+	getOverviewColumnCount() {
+		let count = 1;
 		try {
-			close.focus();
+			count = Number(Zotero.Prefs.get(
+				"extensions.zotero-tag-sort.overviewColumnCount",
+				true
+			));
 		}
 		catch (e) {}
-		this.loadAllTagsPanel(window, container, panel);
+		if (!Number.isFinite(count)) count = 1;
+		return Math.min(3, Math.max(1, Math.floor(count)));
+	},
+
+	setOverviewColumnCount(window, container, panel, count) {
+		count = Number(count);
+		if (!Number.isFinite(count)) count = 1;
+		count = Math.min(3, Math.max(1, Math.floor(count)));
+		const state = panel.__zoteroTagSortState;
+		if (!state || state.columnCount === count) return;
+		if (typeof state.resizeCleanup === "function") {
+			try {
+				state.resizeCleanup();
+			}
+			catch (e) {}
+		}
+		state.columnCount = count;
+		state.columnSelect.value = String(count);
+		try {
+			Zotero.Prefs.set(
+				"extensions.zotero-tag-sort.overviewColumnCount",
+				count,
+				true
+			);
+		}
+		catch (e) {
+			this.logError(e);
+		}
+		this.buildOverviewTables(panel);
+		this.updateAllTagsSortHeaders(panel);
+		this.renderAllTagsPanel(panel);
 	},
 
 	closeAllTagsPanel(window, container, restoreFocus) {
@@ -1603,9 +1731,10 @@ var ZoteroTagSort = {
 		const state = panel.__zoteroTagSortState;
 		if (!state) return;
 		const doc = panel.ownerDocument;
-		const tbody = state.tbody;
-		while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
-		if (!state.tags) return;
+		for (const tbody of state.tbodies) {
+			while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+		}
+		if (!state.tags || !state.tbodies.length) return;
 		const rows = this.getSortedAllTagRows(state);
 		if (!rows.length) {
 			const tr = doc.createElement("tr");
@@ -1614,19 +1743,51 @@ var ZoteroTagSort = {
 			td.className = "zotero-tag-sort-all-empty";
 			td.textContent = this.t("emptyTags");
 			tr.appendChild(td);
-			tbody.appendChild(tr);
+			state.tbodies[0].appendChild(tr);
+			this.updateOverviewSelection(state.window, panel);
 			return;
 		}
+		const selected = this.getOverviewSelectedTags(state.window, state.container);
+		state.selectedTags = selected;
+		const columnCount = state.tbodies.length;
+		const rowsPerColumn = Math.ceil(rows.length / columnCount);
 		for (let i = 0; i < rows.length; i++) {
 			const row = rows[i];
+			const targetIndex = Math.min(
+				columnCount - 1,
+				Math.floor(i / rowsPerColumn)
+			);
+			const tbody = state.tbodies[targetIndex];
 			const tr = doc.createElement("tr");
 			tr.className = "zotero-tag-sort-all-row";
+			if (selected.has(row.name)) tr.classList.add("selected");
 			const indexCell = doc.createElement("td");
 			indexCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-index";
 			indexCell.textContent = String(i + 1);
 			const nameCell = doc.createElement("td");
 			nameCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-name";
-			nameCell.textContent = row.name;
+			const label = doc.createElement("label");
+			label.className = "zotero-tag-sort-all-tag-label";
+			const checkbox = doc.createElement("input");
+			checkbox.type = "checkbox";
+			checkbox.className = "zotero-tag-sort-all-checkbox";
+			checkbox.checked = selected.has(row.name);
+			checkbox.__zoteroTagSortName = row.name;
+			checkbox.setAttribute("aria-label", row.name);
+			checkbox.addEventListener("change", () => {
+				this.toggleOverviewTagSelection(
+					state.window,
+					state.container,
+					panel,
+					row.name
+				);
+			});
+			const nameText = doc.createElement("span");
+			nameText.className = "zotero-tag-sort-all-tag-name";
+			nameText.textContent = row.name;
+			label.appendChild(checkbox);
+			label.appendChild(nameText);
+			nameCell.appendChild(label);
 			const countCell = doc.createElement("td");
 			countCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-count";
 			countCell.textContent = String(row.count);
@@ -1635,6 +1796,69 @@ var ZoteroTagSort = {
 			tr.appendChild(countCell);
 			tbody.appendChild(tr);
 		}
+		this.updateOverviewSelection(state.window, panel);
+	},
+
+	getOverviewSelectedTags(window, container) {
+		const selected = new Set();
+		try {
+			const tagSelector = this.getTagSelectorInstance(window, container);
+			if (tagSelector && typeof tagSelector.getTagSelection === "function") {
+				const current = tagSelector.getTagSelection();
+				if (current && typeof current.forEach === "function") {
+					current.forEach((name) => selected.add(name));
+				}
+				else if (Array.isArray(current)) {
+					current.forEach((name) => selected.add(name));
+				}
+			}
+		}
+		catch (e) {}
+		return selected;
+	},
+
+	updateOverviewSelection(window, panel) {
+		const state = panel.__zoteroTagSortState;
+		if (!state) return;
+		const selected = this.getOverviewSelectedTags(window, state.container);
+		state.selectedTags = selected;
+		for (const checkbox of panel.querySelectorAll(".zotero-tag-sort-all-checkbox")) {
+			const name = checkbox.__zoteroTagSortName;
+			const checked = selected.has(name);
+			if (checkbox.checked !== checked) checkbox.checked = checked;
+			const row = checkbox.closest("tr");
+			if (row) row.classList.toggle("selected", checked);
+		}
+		if (state.clear) state.clear.disabled = selected.size === 0;
+	},
+
+	toggleOverviewTagSelection(window, container, panel, tagName) {
+		const tagSelector = this.getTagSelectorInstance(window, container);
+		if (!tagSelector) return;
+		try {
+			if (typeof tagSelector.handleTagSelected === "function") {
+				tagSelector.handleTagSelected(tagName);
+			}
+			else if (typeof tagSelector.setTagSelection === "function") {
+				const selected = this.getOverviewSelectedTags(window, container);
+				if (selected.has(tagName)) selected.delete(tagName);
+				else selected.add(tagName);
+				tagSelector.setTagSelection(selected);
+				if (tagSelector.props
+						&& typeof tagSelector.props.onSelection === "function") {
+					tagSelector.props.onSelection(selected);
+				}
+			}
+			else {
+				return;
+			}
+		}
+		catch (e) {
+			this.logError(e);
+			return;
+		}
+		this.updateDeselectButton(window, container);
+		this.updateOverviewSelection(window, panel);
 	},
 
 	sortAllTagsPanel(window, container, key) {
@@ -1693,10 +1917,12 @@ var ZoteroTagSort = {
 
 	applyOverviewColumnWidths(panel) {
 		const state = panel.__zoteroTagSortState;
-		if (!state || !state.colgroup) return;
-		const cols = state.colgroup.children;
-		for (let i = 0; i < cols.length && i < state.columnWidths.length; i++) {
-			cols[i].style.width = (state.columnWidths[i] * 100).toFixed(4) + "%";
+		if (!state || !state.colgroups) return;
+		for (const colgroup of state.colgroups) {
+			const cols = colgroup.children;
+			for (let i = 0; i < cols.length && i < state.columnWidths.length; i++) {
+				cols[i].style.width = (state.columnWidths[i] * 100).toFixed(4) + "%";
+			}
 		}
 	},
 
@@ -1711,7 +1937,12 @@ var ZoteroTagSort = {
 		if (typeof state.resizeCleanup === "function") {
 			state.resizeCleanup();
 		}
-		const cells = Array.from(panel.querySelectorAll("thead th"));
+		const headerRow = ev.currentTarget && ev.currentTarget.closest
+			? ev.currentTarget.closest("tr")
+			: null;
+		const cells = headerRow
+			? Array.from(headerRow.children)
+			: Array.from(panel.querySelectorAll("thead tr:first-child th"));
 		const widths = cells.map((cell) => cell.getBoundingClientRect().width);
 		const total = widths.reduce((sum, value) => sum + value, 0);
 		if (!total || widths.some((value) => !Number.isFinite(value) || value <= 0)) {
