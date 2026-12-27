@@ -3,6 +3,17 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.8.2] - 2026-12-28
+
+### 改进 / Improved
+
+- 「显示全部」总览页的序号列不允许换行，列宽会根据最大序号的位数自动调整
+  （1 / 2 / 3 位序号约 34 / 40 / 48px）。手动拖宽序号列后会保留用户宽度，但不会窄到
+  放不下完整序号；窗口或分栏变化时会重新适配。
+  The overview index column no longer wraps and sizes itself from the number of digits
+  (about 34 / 40 / 48px for 1 / 2 / 3 digits). A manually widened index column is remembered
+  but can never become narrower than the full index requires; it re-fits on window or column changes.
+
 ## [1.8.1] - 2026-12-28
 
 ### 改进 / Improved
@@ -242,6 +253,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.8.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.7.0...v1.7.1

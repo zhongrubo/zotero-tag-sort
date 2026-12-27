@@ -1589,8 +1589,11 @@ var ZoteroTagSort = {
 			sortDir: 1,
 			columnWidths: this.getOverviewColumnWidths(),
 			columnCount: this.getOverviewColumnCount(),
+			manualIndexWidth: this.isOverviewIndexWidthManual(),
+			indexAutoWidthPx: 0,
 			selectedTags: new Set(),
 			resizeCleanup: null,
+			resizeObserver: null,
 		};
 		panel.__zoteroTagSortState = state;
 		this.updateOverviewColumnsMenu(panel);
@@ -1598,6 +1601,13 @@ var ZoteroTagSort = {
 
 		itemsPane.appendChild(panel);
 		itemsPane.classList.add("zotero-tag-sort-items-pane");
+		this.updateOverviewIndexColumnWidth(panel);
+		if (typeof window.ResizeObserver === "function" && !state.resizeObserver) {
+			state.resizeObserver = new window.ResizeObserver(() => {
+				if (!state.closed) this.updateOverviewIndexColumnWidth(panel);
+			});
+			state.resizeObserver.observe(state.wrapper);
+		}
 		const showAllBtn = doc.getElementById(
 			this.getElementId("zotero-tag-sort-show-all-button", suffix)
 		);
@@ -1750,6 +1760,7 @@ var ZoteroTagSort = {
 			this.logError(e);
 		}
 		this.buildOverviewTables(panel);
+		this.updateOverviewIndexColumnWidth(panel);
 		this.updateAllTagsSortHeaders(panel);
 		this.renderAllTagsPanel(panel);
 	},
@@ -1769,6 +1780,13 @@ var ZoteroTagSort = {
 					catch (e) {}
 				}
 				state.resizeCleanup = null;
+				if (state.resizeObserver) {
+					try {
+						state.resizeObserver.disconnect();
+					}
+					catch (e) {}
+					state.resizeObserver = null;
+				}
 				if (state.columnsMenu) {
 					try {
 						state.columnsMenu.hidePopup();
@@ -1865,6 +1883,7 @@ var ZoteroTagSort = {
 			state.tags = tags;
 			state.summary.textContent = this.t("allTagsSummary")
 				.replace("{count}", String(tags.length));
+			this.updateOverviewIndexColumnWidth(panel);
 			this.renderAllTagsPanel(panel);
 		}
 		catch (e) {
@@ -2079,6 +2098,60 @@ var ZoteroTagSort = {
 		}
 	},
 
+	isOverviewIndexWidthManual() {
+		try {
+			return !!Zotero.Prefs.get(
+				"extensions.zotero-tag-sort.overviewIndexManualWidth",
+				true
+			);
+		}
+		catch (e) {
+			return false;
+		}
+	},
+
+	getOverviewIndexDigits(panel) {
+		const state = panel.__zoteroTagSortState;
+		const count = state && state.tags ? state.tags.length : 1;
+		return String(Math.max(1, count)).length;
+	},
+
+	getOverviewIndexAutoWidth(panel) {
+		// Fit the widest index (same digit count as the total row count), its
+		// cell padding, and a little breathing room. At 12px this gives 34,
+		// 40, 48, 56... px for 1, 2, 3, 4... digit indices.
+		return Math.max(34, 24 + this.getOverviewIndexDigits(panel) * 8);
+	},
+
+	updateOverviewIndexColumnWidth(panel) {
+		const state = panel.__zoteroTagSortState;
+		if (!state || !state.tables.length) return;
+		const table = state.tables[0];
+		const tableWidth = table.getBoundingClientRect().width;
+		if (!tableWidth) return;
+		const autoPx = this.getOverviewIndexAutoWidth(panel);
+		state.indexAutoWidthPx = autoPx;
+		const previous = state.columnWidths;
+		const previousName = previous[1] > 0 ? previous[1] : 0.64;
+		const previousCount = previous[2] > 0 ? previous[2] : 0.22;
+		const restSum = previousName + previousCount;
+		const autoFraction = Math.min(0.45, Math.max(0.04, autoPx / tableWidth));
+		let indexFraction = autoFraction;
+		if (state.manualIndexWidth) {
+			indexFraction = previous[0] > 0 ? previous[0] : 0.14;
+			// A manual width may be wider than the auto width, but never so
+			// narrow that the index digits no longer fit.
+			if (indexFraction < autoFraction) indexFraction = autoFraction;
+		}
+		const rest = 1 - indexFraction;
+		state.columnWidths = [
+			indexFraction,
+			rest * previousName / restSum,
+			rest * previousCount / restSum,
+		];
+		this.applyOverviewColumnWidths(panel);
+	},
+
 	applyOverviewColumnWidths(panel) {
 		const state = panel.__zoteroTagSortState;
 		if (!state || !state.colgroups) return;
@@ -2117,7 +2190,7 @@ var ZoteroTagSort = {
 		const a = boundaryIndex - 1;
 		const b = boundaryIndex;
 		const pairTotal = (start[a] + start[b]) * total;
-		const minWidths = [48, 120, 72];
+		const minWidths = [this.getOverviewIndexAutoWidth(panel), 120, 72];
 		const minA = minWidths[a];
 		const minB = minWidths[b];
 		if (pairTotal < minA + minB) return;
@@ -2130,6 +2203,7 @@ var ZoteroTagSort = {
 			next[a] = aWidth / total;
 			next[b] = bWidth / total;
 			state.columnWidths = next;
+			if (a === 0) state.manualIndexWidth = true;
 			this.applyOverviewColumnWidths(panel);
 		};
 		const onUp = () => {
@@ -2139,6 +2213,16 @@ var ZoteroTagSort = {
 			panel.classList.remove("zotero-tag-sort-all-resizing");
 			state.resizeCleanup = null;
 			this.saveOverviewColumnWidths(state.columnWidths);
+			try {
+				Zotero.Prefs.set(
+					"extensions.zotero-tag-sort.overviewIndexManualWidth",
+					!!state.manualIndexWidth,
+					true
+				);
+			}
+			catch (e) {
+				this.logError(e);
+			}
 		};
 		window.addEventListener("mousemove", onMove, true);
 		window.addEventListener("mouseup", onUp, true);

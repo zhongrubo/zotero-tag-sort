@@ -365,7 +365,7 @@
 	width: 100%;
 	box-sizing: border-box;
 	margin: 0;
-	padding: 7px 6px;
+	padding: 7px 2px;
 	color: inherit;
 	font-weight: 600;
 	white-space: nowrap;
@@ -462,6 +462,7 @@
 	text-align: center;
 	color: var(--fill-secondary);
 	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 
 .zotero-tag-sort-all-cell-count {

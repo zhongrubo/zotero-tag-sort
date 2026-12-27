@@ -70,16 +70,18 @@ native filter box stays below the tag list.
 | --- | --- | --- |
 | 按当前显示顺序重新编号 | 标签名称 | 该标签在整个当前文库中关联的文献数 |
 
-三列按比例填满整张表：序号占 14%、标签名称占 64%、文献数量占 22%，会随总览页宽度自动缩放。
-The columns fill the table proportionally at 14% / 64% / 22% and scale with the page width.
+序号列不换行，列宽按序号位数自动调整（1 / 2 / 3 位序号约 34 / 40 / 48px）；标签名称与文献数量两列按比例填满剩余宽度。
+The index column never wraps and sizes itself from the number of digits (about 34 / 40 / 48px for 1 / 2 / 3 digits); the tag-name and item-count columns share the remaining width proportionally.
 
 列头分隔线可以直接拖动，交互与 Zotero 文献列表的列宽调节一致（1px 竖线、10px 拖拽热区、
 `col-resize` 光标）；拖动时只改变相邻两列的宽度，总宽度保持不变，调整后的比例会自动保存
-并在重新打开总览页后恢复。
+并在重新打开总览页后恢复。序号列可手动拖宽并保留；但不会窄到放不下完整序号。
 
 Drag the header dividers to resize columns with the same UI as the item list (1px grip, 10px
 hit area, `col-resize` cursor). Dragging changes the two adjacent columns only, keeps the
 total width fixed, and persists the resulting proportions for the next time the page opens.
+The index column can be widened manually and remembered, but never becomes too narrow to fit
+the full index.
 
 点击列头可按标签名称或文献数量排序，再次点击切换方向；**序号列只用于编号，不能排序**。
 排序图标使用 Zotero 文献列表同款的 8px 箭头，只在当前排序列显示，升降序方向与文献列表一致。
@@ -238,8 +240,9 @@ build.sh                     # 打包脚本
 | --- | --- | --- |
 | `extensions.zotero-tag-sort.sortMode` | `alpha-asc` | 排序模式 |
 | `extensions.zotero-tag-sort.enableTableLayout` | `true` | 单列表格化布局开关 |
-| `extensions.zotero-tag-sort.overviewColumnWidths` | `14,64,22` | 总览页三列宽度比例（序号,标签名称,文献数量）；也可直接拖动列头分隔线 |
+| `extensions.zotero-tag-sort.overviewColumnWidths` | `14,64,22` | 总览页列宽比例；序号列自动适配，标签名称、文献数量按比例分剩余宽度；也可拖动列头分隔线 |
 | `extensions.zotero-tag-sort.overviewColumnCount` | `1` | 总览页分栏数量（1–10），也可在总览页标题栏的「分栏」按钮中切换 |
+| `extensions.zotero-tag-sort.overviewIndexManualWidth` | `false` | 是否手动拖宽过序号列（拖拽序号列边界后自动设为 `true`） |
 
 可在 Zotero 的 `about:config` 中修改。
 也可以在 Zotero「设置 → Zotero Tag Sort」中修改。Both can also be changed in
@@ -258,8 +261,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.8.1
-git push origin v1.8.1
+git tag v1.8.2
+git push origin v1.8.2
 ```
 
 ---
