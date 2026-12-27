@@ -11,6 +11,17 @@
 		<html:section class="zts-card">
 			<html:h2 class="zts-card-title">标签显示 / Tag display</html:h2>
 
+			<html:div class="zts-row zts-row-check">
+				<html:label class="zts-check" for="zts-pref-enabled">
+					<html:input type="checkbox" id="zts-pref-enabled"/>
+					<html:span>启用插件功能（回退开关）</html:span>
+				</html:label>
+				<html:p class="zts-hint">
+					关闭后立即恢复 Zotero 原生标签选择器并移除所有插件按钮与总览页，设置页仍可使用；再次勾选即可恢复。
+					Fallback switch: turning this off restores Zotero's native tag selector and removes all plugin buttons and the overview immediately. The settings pane stays available to re-enable it.
+				</html:p>
+			</html:div>
+
 			<html:div class="zts-row">
 				<html:label class="zts-label" for="zts-pref-sort-mode">默认排序方式</html:label>
 				<html:div class="zts-control">

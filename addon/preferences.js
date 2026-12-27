@@ -15,6 +15,7 @@
 	const PREF_SHOW_SORT = PREF_PREFIX + "showSortButton";
 	const PREF_SHOW_CLEAR = PREF_PREFIX + "showClearButton";
 	const PREF_SHOW_ALL = PREF_PREFIX + "showShowAllButton";
+	const PREF_ENABLED = PREF_PREFIX + "enabled";
 	const ROOT_ID = "zts-preferences-root";
 	const MODES = ["alpha-asc", "alpha-desc", "time-desc", "time-asc", "length-asc", "length-desc"];
 
@@ -64,6 +65,8 @@
 		const checkbox = byId("zts-pref-table-layout");
 		const columns = byId("zts-pref-column-count");
 		const indexAuto = byId("zts-pref-index-auto");
+		const enabled = byId("zts-pref-enabled");
+		if (enabled) enabled.checked = getPref(PREF_ENABLED, true) !== false;
 		if (select) {
 			let mode = getPref(PREF_SORT_MODE, "alpha-asc");
 			if (MODES.indexOf(mode) === -1) mode = "alpha-asc";
@@ -103,6 +106,7 @@
 			"Columns: " + (count === 0 ? "auto" : String(count)),
 			"Column widths: " + (typeof widthRaw === "string" ? widthRaw : JSON.stringify(widthRaw)),
 			"Index width: " + (getPref(PREF_INDEX_MANUAL, false) ? "manual" : "auto"),
+			"Enabled: " + (getPref(PREF_ENABLED, true) !== false),
 			"Buttons: sort=" + (getPref(PREF_SHOW_SORT, true) !== false)
 				+ ", clear=" + (getPref(PREF_SHOW_CLEAR, true) !== false)
 				+ ", maximize=" + (getPref(PREF_SHOW_ALL, true) !== false),
@@ -124,6 +128,20 @@
 		const resetWidths = byId("zts-reset-column-widths");
 		const resetLayout = byId("zts-reset-overview-layout");
 		const refresh = byId("zts-refresh-diagnostics");
+		const enabled = byId("zts-pref-enabled");
+		if (enabled && !enabled.__ztsBound) {
+			enabled.__ztsBound = true;
+			enabled.addEventListener("change", () => {
+				if (setPref(PREF_ENABLED, enabled.checked)) {
+					setStatus(enabled.checked
+						? "插件已启用 / Plugin enabled"
+						: "插件已停用，已回退到 Zotero 原生标签选择器 / Plugin disabled, native tag selector restored");
+				}
+				else {
+					setStatus("保存失败 / Save failed");
+				}
+			});
+		}
 		if (select && !select.__ztsBound) {
 			select.__ztsBound = true;
 			select.addEventListener("change", () => {

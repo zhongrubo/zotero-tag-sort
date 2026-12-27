@@ -50,6 +50,24 @@ Zotero 11 的多个文库标签页各自拥有独立的排序栏、下拉菜单�
 Each Zotero 11 library tab gets its own sort bar, menu, and clear-selection button, and the
 native filter box stays below the tag list.
 
+**排序的三个入口与职责 / Three sort entry points**
+
+| 入口 | 作用范围 | 是否保存 | 说明 |
+| --- | --- | --- | --- |
+| 侧边栏「排序」 | 侧边栏标签列表 + 总览页的默认顺序 | 是（`sortMode`） | 基础排序；打开时勾选项表示当前模式 |
+| 最大化页顶部「排序」 | 同上 | 是 | 与侧边栏共用同一个菜单和偏好，选择后两边同步 |
+| 总览页列头「标签名称」「文献数量」 | 仅当前打开的总览页 | 否，临时 | 点击排序，再点切换升降序；不改变侧边栏顺序 |
+
+当前排序状态：打开排序菜单时，当前基础排序带勾选标记；在总览页按列头排序时，当前排序列显示
+方向箭头。按你的要求，状态行和按钮悬停提示中都不显示排序方式。重置方式有两种：在列头再次点击
+切换方向，或在排序菜单底部点击 **「恢复默认排序（首字母 A → Z）」**（同时清除总览页的临时列排序）。
+
+The sidebar Sort button and the overview's top Sort button share one persisted base order; the
+overview column headers (Tag name / Items) apply a temporary sort to the open overview only.
+The current base order is marked in the menu, and the active column shows a direction arrow.
+Reset either by toggling a column header or by choosing **Reset to default order (A → Z)** at the
+bottom of the Sort menu, which also clears the temporary column sort.
+
 > **关于「添加时间」/ About “added time”**：Zotero 的标签数据表本身不存储标签创建时间戳。
 > 本插件以随创建单调递增的 `tagID` 作为「添加时间」的近似代理（ID 越大越新）。
 > 这是不引入额外数据即可获得的最可靠的创建顺序。
@@ -89,20 +107,26 @@ the full index.
 三列表头居中；序号与文献数量列内容居中，标签名称列内容左对齐。总览页同样使用浅灰 / 白色斑马纹背景。
 
 最大化页顶栏分为三块：左侧依次是 **「分栏」「排序」「取消选择」** 三个等宽、等高的图标按钮
-（「分栏」「排序」点击后打开单选菜单，分栏可选 **1–10 栏**）；右侧是 **正方形圆角「关闭」**
-按钮；中间顶部居中显示 **「标签数量」和纯数字**（字号、字重、颜色相同），下面一行是实时状态：
-**已选标签数 · 筛选后文献数**。窗口较窄时，数量与状态行会自动换到第二行居中。
-侧边栏的「排序」「取消选择」「最大化」三个按钮也等宽并都带图标。
+（「分栏」「排序」点击后打开单选菜单，分栏可选 **自动** 或 **1–10 栏**）；右侧是 **正方形圆角「关闭」**
+按钮；中间顶部居中显示 **「标签数量」和纯数字**。数量、已选标签数与筛选后文献数合并在同一行，
+用竖线分隔：**标签数量 826 | 已选 0 个标签 | 筛选后 37 篇**（记录加载时数量处显示「正在加载标签…」）。
+窗口较窄时，这一整行会自动换到第二行居中。侧边栏的「排序」「取消选择」「最大化」三个按钮也等宽并都带图标。
 
 The overview header has three zones: three equal-width icon buttons **Columns**, **Sort**, and
-**Clear** on the left; a **rounded-square Close** button on the right; and **Tag count** with its
-plain number centered at the top, followed by a live status line showing the selected tag
-count and filtered item count. Menu buttons open radio menus (Columns offers
-**1–10 columns**). On narrow panes the count/status row wraps to a second centered line.
-The sidebar Sort / Clear / Maximize buttons are also equal-width and all have icons.
+**Clear** on the left; a **rounded-square Close** button on the right; and a centered one-line
+summary: **Tag count 826 | 0 selected | 37 items after filtering** (the count shows
+"Loading tags…" while loading). On narrow panes that whole line wraps to a second centered line.
+The comma-separated status uses vertical bars, never middle dots. The sidebar Sort / Clear /
+Maximize buttons are also equal-width and all have icons.
+
+顶栏下方新增**搜索框**：按标签名称做不区分大小写的包含匹配，输入后立即筛选总览页的行；
+没有匹配时显示「没有匹配的标签」。搜索不改变已选标签、排序或列宽，清空搜索即恢复全部标签。
+A **search box** below the header filters the overview rows by tag name (case-insensitive
+substring) as you type; with no match it shows “No matching tags”. Searching keeps the
+selection, sort, and column widths, and clearing restores all tags.
 
 标签名称列不显示复选框。标签名称保持单行，超出列宽时显示省略号，悬停或键盘聚焦时通过文字气泡显示完整名称。
-点击标签行的任意位置即可选中 / 取消选中，也可以 Tab 聚焦后按 Enter / 空格切换；操作会与侧边栏标签筛选
+点击标签行的任意位置即可选中 / 取消选中，也可以 Tab 聚焦后按 Enter / 空格切换；聚焦后还可用 ↑ / ↓ / Home / End 在行间移动；操作会与侧边栏标签筛选
 同步；选中行的颜色和文字颜色与侧边栏的选中标签一致。标题栏的「取消选择」按钮可
 一次清除全部已选标签。标题栏的「分栏」按钮支持 **1–10 栏**显示：多栏时按序号逐栏
 填充，每栏都有自己的排序表头、可拖拽列宽和斑马纹背景。排序、选择和手动列宽在分栏切换后
@@ -115,7 +139,9 @@ sync with the sidebar tag filter, and selected rows use the same colors as selec
 The overview header's Clear button clears all selected tags. The Columns button offers
 **1–10 columns**; rows fill in index order, and every column keeps its own
 sortable header, resizable column widths, and zebra stripes. Sorting, selection, and resized
-widths survive column-layout changes.
+widths survive column-layout changes. **Auto** picks 1, 2, or 3 columns from the available
+overview width (below 700px → 1, 700px and above → 2, 1000px and above → 3) and updates live as
+the window or pane is resized; the Columns menu still offers 1–10 for manual control.
 
 The sidebar top row has equal-width **Sort → Clear → Maximize** buttons, with Sort to the left
 of Clear. **Maximize** opens (or restores) the tag overview in the item-list area. The page
@@ -148,15 +174,27 @@ feedback, and logic are untouched.
 
 ### 7. 设置页 / Settings page
 
-在 Zotero「设置」中新增 **Zotero Tag Sort** 页面，可配置默认排序和单列表格布局 / 斑马纹开关。
-设置页宽度始终填满设置内容区，不设固定的最小或最大宽度；设置窗口缩窄时，设置行会自动换行。
-设置页的 **「恢复总览页默认布局」** 按钮可一键恢复默认列宽、自动序号宽度和 1 栏默认显示。
+在 Zotero「设置」中新增 **Zotero Tag Sort** 页面，集中提供：
 
-The **Zotero Tag Sort** page in Zotero Settings exposes the default sort mode and the
-single-column layout / zebra toggle. Its width always fills the Settings content column with no
-fixed min/max width, and rows wrap when the Settings window is narrowed.
-Its **Restore default overview layout** button resets column widths, automatic index sizing,
-and the one-column default.
+- **默认排序**：与侧边栏 / 总览页的排序菜单共用 `sortMode`；改变后立即同步已打开的标签列表。
+- **单列表格布局与斑马纹**开关（重启 Zotero 后生效）。
+- **默认分栏**：自动（按宽度 1–3 栏）或 1–10 栏，改后立即应用到已打开的总览页。
+- **自动适配序号列宽**：开启时按序号位数取宽；手动拖动序号列会自动切到手动宽度并保留。
+- **恢复默认列宽**：只恢复 14 / 64 / 22 三列比例并恢复自动序号宽度；
+  **恢复总览页默认布局**：另外把分栏恢复为 1 栏。均在重新打开最大化页后生效。
+- **按钮显示**：分别控制侧边栏排序栏中的「排序」「取消选择」「最大化」按钮，改后立即生效。
+- **诊断信息**：显示插件与 Zotero 版本、偏好 schema 版本、当前排序 / 分栏 / 列宽 / 按钮设置、
+  兼容层探测结果与补丁状态，并可点「刷新诊断信息」。
+- **启用插件功能（回退开关）**：关闭后立即恢复 Zotero 原生标签选择器并移除所有插件 UI，
+  设置页仍可打开，再次勾选即可恢复。
+
+设置页宽度始终填满设置内容区，不设固定的最小或最大宽度；设置窗口缩窄时，设置行会自动换行。
+
+The **Zotero Tag Sort** settings page exposes the default sort, table/zebra toggle, default
+column count (auto 1–3 or fixed 1–10), automatic index width, reset default column widths,
+reset the whole overview layout, per-button visibility, runtime diagnostics, and a fallback
+switch that restores Zotero's native tag selector. Its width always fills the Settings content
+column with no fixed min/max width, and rows wrap when the window is narrowed.
 
 ---
 
@@ -193,13 +231,18 @@ it applies immediately and is remembered.
 | --- | --- |
 | Zotero | 7.0 – 11.x（manifest 允许 `7.0` ~ `11.*`，已在 11.0 验证） |
 | 平台 Platform | Windows / macOS / Linux |
-| 性能 Performance | 排序为 O(n log n) 且使用原生排序器，500+ 标签保持流畅 |
+| 性能 Performance | 排序 O(n log n)；总览页用 DocumentFragment 批量构建与事件委托；本机 10,000 标签打开约 0.16–0.20s（见性能基线） |
+| 兼容层 Compat layer | Zotero DOM、标签选择器、模块加载路径、React fiber 与标签计数 SQL 集中在 `content/compat.js` |
+| 回退开关 Fallback | 设置页「启用插件功能」可随时回到 Zotero 原生标签选择器 |
 
-本插件已针对 Zotero 7.0.32 / 9.0.6 / 10.0.0 的标签选择器内部结构，并在 Zotero 11.0 中完成
-排序、单列布局、筛选、取消选择与多文库标签页的回归验证。
+现有兼容路径面向 Zotero 7–10（`Zotero.TagSelector`）与 Zotero 11（`libraryViews` + 模块加载器）。
+本次在 **Zotero 11.0** 上完成排序、列宽拖拽、选择筛选同步、1–10 栏、自动分栏、搜索、多文库标签页、
+偏好迁移和回退开关的无头回归；**Zotero 7 没有在本机再次运行**，由 `tests/compat-static.js`
+静态契约测试检查兼容层的 7/11 分支、模块归属和内部依赖集中情况。本机只安装了 Zotero 11.0。
 
-The plugin keeps the verified tag-selector compatibility path for Zotero 7.0.32, 9.0.6, and
-10.0.0, and was regression-tested against Zotero 11.0.
+The plugin keeps the compatibility path for Zotero 7.0.32 / 9.0.6 / 10.0.0 and was regression-tested
+against Zotero 11.0. Zotero 7 was **not** re-run on this machine; `tests/compat-static.js` statically
+verifies the 7/11 compatibility branches and that internal dependencies stay in the compat layer.
 
 ---
 
@@ -231,10 +274,20 @@ addon/
   preferences.css           # 设置页样式
   style.css                  # 斑马纹 / 排序条 / 表格化样式
   content/
-    zotero-tag-sort.js       # 核心逻辑（注入 UI + 补丁 + 排序）
+    zotero-tag-sort.js       # 核心：窗口管理、标签选择器补丁、排序栏注入、回退开关
+    prefs-store.js           # 偏好存储、schema 版本与迁移、观察者
+    i18n.js                  # 本地化（zh / en）
+    compat.js                # Zotero 兼容层（DOM / 标签选择器 / 模块加载 / SQL）
+    sort.js                  # 排序状态、比较器、排序菜单、总览列头排序
+    columns.js               # 自动 / 手动分栏、列宽与拖拽
+    selection.js             # 选择与筛选数量同步、状态行
+    overview.js              # 最大化总览页、搜索与表格渲染
   LICENSE                    # AGPL-3.0
 build.sh                     # 打包脚本
 tests/headless-regression.js  # Zotero 无头回归测试（需本机安装 Zotero）
+tests/compat-static.js        # 兼容层 / 模块化静态契约测试
+tests/performance-baseline.js # 1k / 5k / 10k 标签性能基线
+tests/performance-baseline.json # 本机记录的基线结果
 .github/workflows/release.yml  # 自动发布 CI
 ```
 
@@ -249,6 +302,11 @@ tests/headless-regression.js  # Zotero 无头回归测试（需本机安装 Zote
 | `extensions.zotero-tag-sort.overviewColumnWidths` | `14,64,22` | 总览页列宽比例；序号列自动适配，标签名称、文献数量按比例分剩余宽度；也可拖动列头分隔线 |
 | `extensions.zotero-tag-sort.overviewColumnCount` | `1` | 总览页分栏数量（1–10），也可在总览页标题栏的「分栏」按钮中切换 |
 | `extensions.zotero-tag-sort.overviewIndexManualWidth` | `false` | 是否手动拖宽过序号列（拖拽序号列边界后自动设为 `true`） |
+| `extensions.zotero-tag-sort.showSortButton` | `true` | 是否显示侧边栏「排序」按钮 |
+| `extensions.zotero-tag-sort.showClearButton` | `true` | 是否显示侧边栏「取消选择」按钮 |
+| `extensions.zotero-tag-sort.showShowAllButton` | `true` | 是否显示侧边栏「最大化」按钮 |
+| `extensions.zotero-tag-sort.enabled` | `true` | 总开关 / 回退开关；`false` 时恢复 Zotero 原生标签选择器 |
+| `extensions.zotero-tag-sort.prefSchemaVersion` | `0`（启动后迁移为 `2`） | 偏好 schema 版本；启动时自动把旧版本归一化到当前版本 |
 
 可在 Zotero 的 `about:config` 中修改。
 也可以在 Zotero「设置 → Zotero Tag Sort」中修改。Both can also be changed in
@@ -267,8 +325,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.9.2
-git push origin v1.9.2
+git tag v2.0.0
+git push origin v2.0.0
 ```
 
 ---
@@ -278,11 +336,35 @@ git push origin v1.9.2
 构建并运行无头 Zotero 回归测试（macOS 默认路径；其他平台用 `ZOTERO_BIN` 指定 Zotero 可执行文件）：
 
 ```sh
-node tests/headless-regression.js
+node tests/headless-regression.js   # 62 项无头运行时检查（需本机 Zotero）
+node tests/compat-static.js         # 50 项兼容层 / 模块化静态检查
+node tests/compat-contract.js       # 22 项 Zotero 7/10 与 Zotero 11 兼容层契约检查（无需 Zotero）
+node tests/performance-baseline.js  # 1k / 5k / 10k 标签性能基线（需本机 Zotero）
 ```
 
-测试覆盖侧边栏按钮、顶栏三区对齐、居中标签数量、实时筛选状态、键盘选择、列宽自动适配、
-10 栏菜单、文字气泡等核心交互。设置 `KEEP_TEST_DIR=1` 可保留临时 profile 便于排查。
+无头回归覆盖：侧边栏按钮、顶栏三区对齐、居中「标签数量」与筛选状态合并为一行、键盘选择与 ↑↓/Home/End 导航、
+列宽自动适配与拖拽（相邻列改变、总宽不变、偏好保存、重开恢复）、排序（列头升 / 降序、
+重置菜单项、状态行不显示排序方式）、选择与筛选同步、搜索（匹配 / 空结果 / 清空恢复 / 保持选择）、
+1–10 栏与自动分栏（随宽度 1 / 2 / 3 栏）、多文库标签页（每页独立排序栏、选择与总览）、
+按钮显示实时切换、回退开关、兼容诊断、偏好 schema 迁移（非法值修复、幂等）。
+`tests/compat-static.js` 检查所有 Zotero 内部依赖只出现在 `compat.js`、各模块职责归属、
+bootstrap 加载顺序与设置页控件。设置 `KEEP_TEST_DIR=1` 可保留临时 profile 便于排查。
+`tests/compat-contract.js` 用最小假 Zotero 对象分别模拟 Zotero 7–10（`Zotero.TagSelector` +
+`ZoteroPane.tagSelector`）与 Zotero 11（`libraryViews` + 窗口模块加载器）两种内部形态。
+性能基线的结果写入 `tests/performance-baseline.json` 并打印表格（按本机实际运行环境记录）。
+
+### 性能基线 / Performance baseline
+
+本机记录（macOS，darwin arm64，Zotero 11.0，插件 2.0.0；无头模式；每组两次测量，第二次为热态）：
+
+| 标签数 | 打开总览（冷 / 热） | 按名称排序（热） | 按数量排序（热） | 搜索输入（热） | 切换 3 栏（热） |
+| --- | --- | --- | --- | --- | --- |
+| 1,000 | 42 / 32 ms | 8 ms | 4 ms | 4 ms | 35 ms |
+| 5,000 | 108 / 107 ms | 31 ms | 17 ms | 4 ms | 132 ms |
+| 10,000 | 202 / 162 ms | 56 ms | 34 ms | 8 ms | 262 ms |
+
+打开耗时包含 SQL 计数、排序与行渲染；排序、搜索、分栏切换为同步交互耗时。不同机器与磁盘
+会有差异，以 `node tests/performance-baseline.js` 在本机重新测量的结果为准。
 
 ---
 

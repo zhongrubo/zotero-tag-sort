@@ -3,6 +3,52 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.0.0] - 2026-12-28
+
+### 新增 / Added
+
+- **总览页搜索框**：按标签名称不区分大小写查找，实时过滤行，无匹配时显示提示；搜索保持已选标签、
+  排序与列宽，清空即恢复全部标签。搜索输入使用输入事件与 DocumentFragment 重绘。
+  Added a tag-name search box to the overview with live filtering, an empty state, preserved
+  selection/sort/widths, and DocumentFragment rendering.
+- **自动分栏**：分栏菜单新增「自动」，根据总览页宽度选择 1–3 栏（<700px → 1，≥700px → 2，
+  ≥1000px → 3），并随窗口/面板尺寸实时重算；仍保留手动 1–10 栏。
+  Added automatic 1–3 column layout driven by the overview width, updating live on resize, while
+  keeping manual 1–10 columns.
+- **排序重置与心智模型**：排序菜单底部新增「恢复默认排序（首字母 A → Z）」，同时清除列头的
+  临时排序；列头排序仍是仅作用于当前总览页的临时排序，菜单勾选项表示保存的基础排序。
+  Added an explicit reset-sort menu item; documented that column-header sort is temporary while
+  the shared Sort menu is the persisted base order.
+- **设置项扩展**：默认分栏、自动适配序号列宽、恢复默认列宽、三个侧边栏按钮的显示开关、
+  诊断信息（版本 / schema / 当前设置 / 兼容层探测 / 补丁状态）与「启用插件功能」回退开关。
+  Added default columns, automatic index-width toggle, reset default column widths, per-button
+  visibility, diagnostics, and an enable/disable fallback switch to the settings pane.
+- **偏好 schema 版本与迁移**：新增 `prefSchemaVersion`（当前为 2），启动时自动修复非法排序、
+  列宽比例、越界分栏数等旧值；迁移幂等。所有偏好读写集中在 `prefs-store.js`。
+  Added a versioned preference schema with idempotent startup migration and a single storage module.
+- **模块化拆分**：核心、偏好存储、本地化、兼容层、排序、分栏、选择同步、查看器分别拆成独立文件；
+  Zotero DOM / 标签选择器 / 模块加载路径 / React fiber / 标签计数 SQL 依赖集中到 `compat.js`。
+  Split the plugin into core, prefs, i18n, compat, sort, columns, selection, and overview modules,
+  with all Zotero-internal dependencies in the compat layer.
+- **测试与基线**：无头回归从 27 项扩展到 62 项（排序、列宽拖拽、选择筛选同步、1–10 栏、
+  自动分栏、多文库标签页、按钮显示、回退开关、偏好迁移、搜索）；新增 50 项兼容/架构静态测试、
+  22 项 Zotero 7–10 / 11 假对象契约测试；新增 1,000 / 5,000 / 10,000 标签的性能基线脚本与记录
+  （本机 Zotero 11.0，10,000 标签打开总览热态约 162ms，名称排序约 56ms，搜索约 8ms）。
+  Expanded the headless regression suite from 27 to 62 checks, added a 50-check static compat
+  contract test and a 22-check fake-object Zotero 7–10/11 compat contract test, and added a
+  1k/5k/10k performance baseline script and recorded results.
+
+### 变更 / Changed
+
+- 顶栏把「标签数量 + 数字」与「已选标签数」「筛选后文献数」合并为同一行，用竖线分隔：
+  `标签数量 826 | 已选 0 个标签 | 筛选后 37 篇`；窄窗口时整行换到第二行。
+  The header shows tag count, selected tags, and filtered items on one pipe-separated line.
+- 排序方式只通过排序菜单勾选项和列头方向箭头体现；状态行、排序按钮文字与悬停提示都不再显示排序方式。
+  Sort mode is shown only by the menu check mark and the active column arrow — never in the
+  status line or button tooltips.
+- 键盘导航增强：总览页标签行聚焦后支持 ↑ / ↓ / Home / End 在行间移动（Enter / 空格仍切换选择）。
+  Added Arrow / Home / End focus navigation between overview tag rows (Enter/Space still toggles).
+
 ## [1.9.2] - 2026-12-28
 
 ### 改进 / Improved
@@ -292,6 +338,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[2.0.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.2...v2.0.0
 [1.9.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.8.2...v1.9.0

@@ -189,7 +189,24 @@ var RegressionProbe = {
       }
       const alphaRow=rows().find(tr=>tr.__zoteroTagSortName === 'Alpha');
       check('tag rows are keyboard focusable', alphaRow && alphaRow.tabIndex === 0, alphaRow && alphaRow.tabIndex);
-      if (alphaRow) { alphaRow.focus(); alphaRow.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,cancelable:true,key:'Enter'})); await this.sleep(1000); }
+      const focusedTagName=()=>{ const r=d.activeElement && d.activeElement.closest ? d.activeElement.closest('.zotero-tag-sort-all-row') : null; return r ? r.__zoteroTagSortName : null; };
+      if (alphaRow) {
+        const allRowsForNav=rows();
+        alphaRow.focus(); await this.sleep(50);
+        alphaRow.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,cancelable:true,key:'ArrowDown'}));
+        await this.sleep(50);
+        const afterDown=focusedTagName();
+        d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,cancelable:true,key:'End'}));
+        await this.sleep(50);
+        const afterEnd=focusedTagName();
+        d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,cancelable:true,key:'Home'}));
+        await this.sleep(50);
+        const afterHome=focusedTagName();
+        const alphaIndex=allRowsForNav.indexOf(alphaRow);
+        const expectedDown=allRowsForNav[Math.min(allRowsForNav.length-1, alphaIndex+1)].__zoteroTagSortName;
+        check('ArrowDown / End / Home move focus between tag rows', afterDown === expectedDown && afterEnd === allRowsForNav[allRowsForNav.length-1].__zoteroTagSortName && afterHome === allRowsForNav[0].__zoteroTagSortName, {afterDown, expectedDown, afterEnd, afterHome});
+        alphaRow.focus(); alphaRow.dispatchEvent(new w.KeyboardEvent('keydown',{bubbles:true,cancelable:true,key:'Enter'})); await this.sleep(1000);
+      }
       check('Enter selects a tag and filters items', [...w.ZoteroPane.libraryView.tagSelector.getTagSelection()].includes('Alpha') && w.ZoteroPane.itemsView.getSortedItems().length === 1, w.ZoteroPane.itemsView.getSortedItems().length);
       check('status updates after selection/filter', status().includes('已选 1 个标签') && status().includes('筛选后 1 篇'), status());
       const countSort=panel.querySelector('.zotero-tag-sort-all-sort[data-sort="count"]');
@@ -339,6 +356,31 @@ var RegressionProbe = {
           plugin.closeAllTagsPanel(w, second, false);
           await this.sleep(300);
         }
+      }
+
+      // Fallback switch: disabling restores the native selector immediately and
+      // re-enabling re-injects the plugin UI (including library tabs).
+      if (plugin) {
+        Zotero.Prefs.set('extensions.zotero-tag-sort.enabled', false, true);
+        await this.sleep(700);
+        const barsOff=d.querySelectorAll('.tag-selector-sort-bar').length;
+        const panelsOff=d.querySelectorAll('.zotero-tag-sort-all-panel').length;
+        check('disabling the plugin removes its UI and restores native tags', barsOff === 0 && panelsOff === 0 && plugin.getContainers(w).length >= 2, {barsOff, panelsOff, containers:plugin.getContainers(w).length});
+        Zotero.Prefs.set('extensions.zotero-tag-sort.enabled', true, true);
+        await this.waitFor(()=>d.querySelectorAll('.tag-selector-sort-bar').length >= 2, 10000);
+        await this.sleep(700);
+        const selectorsOn=[...d.querySelectorAll('.zotero-tag-selector')];
+        check('re-enabling restores a sort bar in every library tab', selectorsOn.every(sel=>!!sel.querySelector('.tag-selector-sort-bar')) && selectorsOn.every(sel=>!!sel.querySelector('.tag-selector-sort-button')), {selectors:selectorsOn.length, bars:d.querySelectorAll('.tag-selector-sort-bar').length});
+        const diag=plugin.getCompatDiagnostics().join('\n');
+        check('compatibility diagnostics describe the runtime', diag.includes('Compat: Zotero ') && diag.includes('Tag selector containers:') && diag.includes('Enabled: true'), diag);
+        // Reopen the overview to confirm the re-patched classes still work.
+        const primary=selectorsOn[0];
+        if (primary) plugin.toggleAllTagsPanel(w, plugin.getSortBarSuffix(primary));
+        await this.sleep(900);
+        const reopenedAfterEnable=d.querySelector('.zotero-tag-sort-all-panel');
+        check('overview works after re-enabling', !!reopenedAfterEnable && reopenedAfterEnable.querySelectorAll('.zotero-tag-sort-all-row').length === 10, reopenedAfterEnable && reopenedAfterEnable.querySelectorAll('.zotero-tag-sort-all-row').length);
+        if (reopenedAfterEnable) plugin.closeAllTagsPanel(w, primary, false);
+        await this.sleep(300);
       }
 
       // Preference schema migration from legacy/invalid values.

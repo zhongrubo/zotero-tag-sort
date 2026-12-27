@@ -15,7 +15,21 @@ function install(data, reason) {
 
 async function startup({ id, version, rootURI }, reason) {
 	log("Starting " + version);
-	Services.scriptloader.loadSubScript(rootURI + "content/zotero-tag-sort.js");
+	// Core object first, then the independent modules that mix their methods
+	// into it. Compatibility and preference storage are loaded before the
+	// feature modules that call into them.
+	for (const file of [
+		"content/zotero-tag-sort.js",
+		"content/prefs-store.js",
+		"content/i18n.js",
+		"content/compat.js",
+		"content/sort.js",
+		"content/columns.js",
+		"content/selection.js",
+		"content/overview.js",
+	]) {
+		Services.scriptloader.loadSubScript(rootURI + file);
+	}
 	ZoteroTagSort.init({ id, version, rootURI });
 	ZoteroTagSort.addToAllWindows();
 	await registerPreferencePane({ id, rootURI });

@@ -8,3 +8,4 @@ pref("extensions.zotero-tag-sort.showClearButton", true);
 pref("extensions.zotero-tag-sort.showShowAllButton", true);
 // 0 means "not migrated yet"; ZoteroTagSort.migratePreferences() upgrades it.
 pref("extensions.zotero-tag-sort.prefSchemaVersion", 0);
+pref("extensions.zotero-tag-sort.enabled", true);

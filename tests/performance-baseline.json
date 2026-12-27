@@ -1,0 +1,99 @@
+{
+  "generatedAt": "2026-12-27T17:48:27.751Z",
+  "platform": "darwin arm64",
+  "zotero": "11.0",
+  "plugin": "2.0.0",
+  "note": "Each target has two runs: run 1 includes first-use setup, run 2 is warm. Times are milliseconds measured with performance.now() around the synchronous action or from click to rendered rows for open.",
+  "results": [
+    {
+      "tags": 1000,
+      "databaseTags": 1000,
+      "runs": [
+        {
+          "openMs": 42,
+          "sortNameMs": 9,
+          "sortCountMs": 4,
+          "searchMs": 2,
+          "searchRows": 111,
+          "clearSearchMs": 3,
+          "columnSwitch3Ms": 33,
+          "columnSwitchRows": 1000,
+          "closeMs": 3,
+          "renderedRows": 1000
+        },
+        {
+          "openMs": 32,
+          "sortNameMs": 8,
+          "sortCountMs": 4,
+          "searchMs": 4,
+          "searchRows": 111,
+          "clearSearchMs": 4,
+          "columnSwitch3Ms": 35,
+          "columnSwitchRows": 1000,
+          "closeMs": 4,
+          "renderedRows": 1000
+        }
+      ]
+    },
+    {
+      "tags": 5000,
+      "databaseTags": 5000,
+      "runs": [
+        {
+          "openMs": 108,
+          "sortNameMs": 29,
+          "sortCountMs": 17,
+          "searchMs": 5,
+          "searchRows": 111,
+          "clearSearchMs": 14,
+          "columnSwitch3Ms": 127,
+          "columnSwitchRows": 5000,
+          "closeMs": 10,
+          "renderedRows": 5000
+        },
+        {
+          "openMs": 107,
+          "sortNameMs": 31,
+          "sortCountMs": 17,
+          "searchMs": 4,
+          "searchRows": 111,
+          "clearSearchMs": 15,
+          "columnSwitch3Ms": 132,
+          "columnSwitchRows": 5000,
+          "closeMs": 10,
+          "renderedRows": 5000
+        }
+      ]
+    },
+    {
+      "tags": 10000,
+      "databaseTags": 10000,
+      "runs": [
+        {
+          "openMs": 202,
+          "sortNameMs": 59,
+          "sortCountMs": 32,
+          "searchMs": 8,
+          "searchRows": 111,
+          "clearSearchMs": 28,
+          "columnSwitch3Ms": 270,
+          "columnSwitchRows": 10000,
+          "closeMs": 19,
+          "renderedRows": 10000
+        },
+        {
+          "openMs": 162,
+          "sortNameMs": 56,
+          "sortCountMs": 34,
+          "searchMs": 8,
+          "searchRows": 111,
+          "clearSearchMs": 29,
+          "columnSwitch3Ms": 262,
+          "columnSwitchRows": 10000,
+          "closeMs": 17,
+          "renderedRows": 10000
+        }
+      ]
+    }
+  ]
+}
