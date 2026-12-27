@@ -246,7 +246,7 @@ it applies immediately and is remembered.
 | --- | --- |
 | Zotero | 7.0 – 11.x（manifest 允许 `7.0` ~ `11.*`，已在 11.0 验证） |
 | 平台 Platform | Windows / macOS / Linux |
-| 性能 Performance | 排序 O(n log n)；总览页用 DocumentFragment 批量构建与事件委托；本机 10,000 标签打开约 0.17–0.21s（见性能基线） |
+| 性能 Performance | 排序 O(n log n)；总览页用 DocumentFragment 批量构建与事件委托；本机 10,000 标签打开约 0.17–0.22s（见性能基线） |
 | 兼容层 Compat layer | Zotero DOM、标签选择器、模块加载路径、React fiber 与标签计数 SQL 集中在 `content/compat.js` |
 | 回退开关 Fallback | 设置页「启用插件功能」可随时回到 Zotero 原生标签选择器 |
 
@@ -340,8 +340,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v2.1.0
-git push origin v2.1.0
+git tag v2.1.1
+git push origin v2.1.1
 ```
 
 ---
@@ -351,13 +351,13 @@ git push origin v2.1.0
 构建并运行无头 Zotero 回归测试（macOS 默认路径；其他平台用 `ZOTERO_BIN` 指定 Zotero 可执行文件）：
 
 ```sh
-node tests/headless-regression.js   # 77 项无头运行时检查（需本机 Zotero）
+node tests/headless-regression.js   # 78 项无头运行时检查（需本机 Zotero）
 node tests/compat-static.js         # 54 项兼容层 / 模块化静态检查
 node tests/compat-contract.js       # 22 项 Zotero 7/10 与 Zotero 11 兼容层契约检查（无需 Zotero）
 node tests/performance-baseline.js  # 1k / 5k / 10k 标签性能基线（需本机 Zotero）
 ```
 
-无头回归覆盖：侧边栏按钮、顶栏三区对齐、居中「标签数量」与筛选状态合并为一行、键盘选择与 ↑↓/Home/End 导航、右键标签菜单（颜色 / 重命名 / 分割 / 删除 / 批量删除、自动标签显示与删除）、颜色圆点、
+无头回归覆盖：顶栏按钮与搜索框等高（28px）、侧边栏按钮、顶栏三区对齐、居中「标签数量」与筛选状态合并为一行、键盘选择与 ↑↓/Home/End 导航、右键标签菜单（颜色 / 重命名 / 分割 / 删除 / 批量删除、自动标签显示与删除）、颜色圆点、
 列宽自动适配与拖拽（相邻列改变、总宽不变、偏好保存、重开恢复）、排序（列头升 / 降序、
 重置菜单项、状态行不显示排序方式）、选择与筛选同步、搜索（匹配 / 空结果 / 清空恢复 / 保持选择）、
 1–10 栏与自动分栏（随宽度 1 / 2 / 3 栏）、多文库标签页（每页独立排序栏、选择与总览）、
@@ -370,13 +370,13 @@ bootstrap 加载顺序与设置页控件。设置 `KEEP_TEST_DIR=1` 可保留临
 
 ### 性能基线 / Performance baseline
 
-本机记录（macOS，darwin arm64，Zotero 11.0，插件 2.1.0；无头模式；每组两次测量，第二次为热态）：
+本机记录（macOS，darwin arm64，Zotero 11.0，插件 2.1.1；无头模式；每组两次测量，第二次为热态）：
 
 | 标签数 | 打开总览（冷 / 热） | 按名称排序（热） | 按数量排序（热） | 搜索输入（热） | 切换 3 栏（热） |
 | --- | --- | --- | --- | --- | --- |
-| 1,000 | 52 / 46 ms | 9 ms | 5 ms | 3 ms | 37 ms |
-| 5,000 | 124 / 122 ms | 34 ms | 20 ms | 5 ms | 144 ms |
-| 10,000 | 211 / 169 ms | 61 ms | 37 ms | 8 ms | 288 ms |
+| 1,000 | 42 / 45 ms | 8 ms | 5 ms | 3 ms | 36 ms |
+| 5,000 | 118 / 131 ms | 34 ms | 20 ms | 5 ms | 144 ms |
+| 10,000 | 218 / 174 ms | 60 ms | 37 ms | 7 ms | 280 ms |
 
 打开耗时包含 SQL 计数、排序与行渲染；排序、搜索、分栏切换为同步交互耗时。不同机器与磁盘
 会有差异，以 `node tests/performance-baseline.js` 在本机重新测量的结果为准。

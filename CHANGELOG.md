@@ -3,6 +3,18 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.1.1] - 2026-12-28
+
+### 修复 / Fixed
+
+- 最大化页顶部操作栏统一高度：顶部「分栏」「排序」「取消选择」「关闭」按钮与搜索框统一为
+  28px 高（原先左侧按钮实际渲染为 25px，搜索框与关闭按钮为 28px），通过共享 CSS 变量
+  `--zotero-tag-sort-control-height` 统一控制，并补充自动化高度检查。
+  Unified the overview header control height: Columns / Sort / Clear / Close and the search box
+  are all 28px high (the left buttons previously rendered at 25px while the search box and Close
+  were 28px), driven by the shared `--zotero-tag-sort-control-height` variable and covered by a
+  new regression check.
+
 ## [2.1.0] - 2026-12-28
 
 ### 新增 / Added
@@ -367,6 +379,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[2.1.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.2...v2.1.0
 [1.9.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.0...v1.9.1

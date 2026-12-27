@@ -212,6 +212,8 @@
 	box-sizing: border-box;
 	border-bottom: var(--material-panedivider);
 	background-color: var(--material-background, #ffffff);
+	/* One shared height keeps every header button, Close, and the search box aligned. */
+	--zotero-tag-sort-control-height: 28px;
 }
 
 .zotero-tag-sort-all-title,
@@ -273,7 +275,7 @@
 	width: 180px;
 	min-width: 0;
 	max-width: 220px;
-	height: 28px;
+	height: var(--zotero-tag-sort-control-height);
 }
 
 .zotero-tag-sort-all-search-icon {
@@ -294,7 +296,7 @@
 	display: block;
 	flex: 1 1 auto;
 	width: 100%;
-	height: 28px;
+	height: var(--zotero-tag-sort-control-height);
 	min-width: 0;
 	box-sizing: border-box;
 	margin: 0;
@@ -332,7 +334,9 @@
 	gap: 4px;
 	flex: 0 0 auto;
 	width: 80px;
-	height: 28px;
+	height: var(--zotero-tag-sort-control-height);
+	min-height: var(--zotero-tag-sort-control-height);
+	max-height: var(--zotero-tag-sort-control-height);
 	box-sizing: border-box;
 	margin: 0;
 	padding: 3px 6px;
@@ -356,10 +360,10 @@
 .zotero-tag-sort-all-close {
 	justify-self: end;
 	width: 28px;
-	height: 28px;
+	height: var(--zotero-tag-sort-control-height);
 	min-width: 28px;
-	min-height: 28px;
-	max-height: 28px;
+	min-height: var(--zotero-tag-sort-control-height);
+	max-height: var(--zotero-tag-sort-control-height);
 	aspect-ratio: 1 / 1;
 	padding: 0;
 }

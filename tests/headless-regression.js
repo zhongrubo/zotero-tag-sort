@@ -147,6 +147,8 @@ var RegressionProbe = {
       check('three left buttons before close in DOM', actions.children.length === 3 && actions.children[0].classList.contains('zotero-tag-sort-all-columns-button') && actions.children[1].classList.contains('zotero-tag-sort-all-sort-action') && actions.children[2].classList.contains('zotero-tag-sort-all-clear') && actions.nextElementSibling === countBox && countBox.nextElementSibling === headerRight && headerRight.contains(close) && headerRight.lastElementChild === close && !!headerRight.querySelector('.zotero-tag-sort-all-search'), [...actions.children].map(b=>b.className));
       const actionWidths=[...actions.children].map(b=>+b.getBoundingClientRect().width.toFixed(1));
       check('left action buttons equal width', actionWidths.every(v=>Math.abs(v-actionWidths[0])<0.5), actionWidths);
+      const headerControlHeights=[...actions.children, close, panel.querySelector('.zotero-tag-sort-all-search')].map(el=>+el.getBoundingClientRect().height.toFixed(2));
+      check('header buttons and search box share the same height', headerControlHeights.length === 5 && headerControlHeights.every(v=>Math.abs(v-28)<=0.6), headerControlHeights);
       // Force a desktop-width pane to verify the three-zone grid (the headless
       // window itself is narrower than the 900px container breakpoint).
       const oldStyle=panel.getAttribute('style')||'';
