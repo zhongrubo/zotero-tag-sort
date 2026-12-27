@@ -34,24 +34,52 @@ var ZoteroTagSort = {
 			sort: "排序",
 			deselect: "取消选择",
 			deselectTitle: "清除所有已选择的标签",
+			showAll: "显示全部",
+			showAllTitle: "查看所有标签及其文献数量",
 			"alpha-asc": "首字母 A → Z",
 			"alpha-desc": "首字母 Z → A",
 			"time-desc": "添加时间 新 → 旧",
 			"time-asc": "添加时间 旧 → 新",
 			"length-asc": "名称长度 短 → 长",
 			"length-desc": "名称长度 长 → 短",
+			allTagsTitle: "所有标签",
+			allTagsSummary: "共 {count} 个标签",
+			close: "关闭",
+			indexColumn: "序号",
+			tagColumn: "标签名称",
+			countColumn: "文献数量",
+			emptyTags: "暂无标签",
+			loadingTags: "正在加载标签…",
+			loadError: "加载标签失败",
+			sortByOrderTitle: "恢复标签栏当前排序",
+			sortByNameTitle: "按标签名称排序",
+			sortByCountTitle: "按文献数量排序",
 		},
 		en: {
 			sortTitle: "Sort tags",
 			sort: "Sort",
 			deselect: "Clear",
 			deselectTitle: "Clear all selected tags",
+			showAll: "Show all",
+			showAllTitle: "Show all tags with item counts",
 			"alpha-asc": "Alphabetical A → Z",
 			"alpha-desc": "Alphabetical Z → A",
 			"time-desc": "Added time New → Old",
 			"time-asc": "Added time Old → New",
 			"length-asc": "Name length Short → Long",
 			"length-desc": "Name length Long → Short",
+			allTagsTitle: "All tags",
+			allTagsSummary: "{count} tags in total",
+			close: "Close",
+			indexColumn: "No.",
+			tagColumn: "Tag name",
+			countColumn: "Items",
+			emptyTags: "No tags",
+			loadingTags: "Loading tags…",
+			loadError: "Failed to load tags",
+			sortByOrderTitle: "Restore the tag bar's current order",
+			sortByNameTitle: "Sort by tag name",
+			sortByCountTitle: "Sort by item count",
 		},
 	},
 
@@ -299,6 +327,15 @@ var ZoteroTagSort = {
 					container.__zoteroTagSortSelectionObserver.disconnect();
 					delete container.__zoteroTagSortSelectionObserver;
 				}
+			}
+			for (const panel of doc.querySelectorAll(".zotero-tag-sort-all-panel")) {
+				if (panel.__zoteroTagSortState) {
+					panel.__zoteroTagSortState.closed = true;
+				}
+				panel.remove();
+			}
+			for (const pane of doc.querySelectorAll(".zotero-tag-sort-items-pane")) {
+				pane.classList.remove("zotero-tag-sort-items-pane");
 			}
 			for (const el of doc.querySelectorAll(".tag-selector-sort-bar")) {
 				el.remove();
@@ -1045,6 +1082,11 @@ var ZoteroTagSort = {
 		const deselectBtn = this.createDeselectButton(doc, window, suffix);
 		bar.appendChild(deselectBtn);
 
+		// Full tag overview page opens over the item-list area to the right of
+		// the two existing controls.
+		const showAllBtn = this.createShowAllButton(doc, window, suffix);
+		bar.appendChild(showAllBtn);
+
 		return bar;
 	},
 
@@ -1093,6 +1135,25 @@ var ZoteroTagSort = {
 			ev.preventDefault();
 			ev.stopPropagation();
 			this.deselectAll(window, suffix);
+		});
+
+		return btn;
+	},
+
+	createShowAllButton(doc, window, suffix) {
+		const btn = doc.createElement("button");
+		btn.id = this.getElementId("zotero-tag-sort-show-all-button", suffix);
+		btn.className = "tag-selector-show-all-button";
+		btn.type = "button";
+		btn.title = this.t("showAllTitle");
+		btn.textContent = this.t("showAll");
+		btn.setAttribute("aria-expanded", "false");
+		btn.setAttribute("aria-haspopup", "dialog");
+
+		btn.addEventListener("click", (ev) => {
+			ev.preventDefault();
+			ev.stopPropagation();
+			this.toggleAllTagsPanel(window, suffix);
 		});
 
 		return btn;
@@ -1195,6 +1256,389 @@ var ZoteroTagSort = {
 			}
 			else {
 				item.removeAttribute("checked");
+			}
+		}
+	},
+
+	/* ---------------- all-tags overview panel ---------------- */
+
+	getLibraryView(window, container) {
+		try {
+			const pane = window.ZoteroPane || window.ZoteroPane_Local || null;
+			if (!pane) return null;
+			if (!container) return pane.libraryView || null;
+			const views = pane.libraryViews;
+			if (Array.isArray(views)) {
+				for (const view of views) {
+					if (!view || typeof view.getElement !== "function") continue;
+					try {
+						if (view.getElement("zotero-tag-selector") === container) return view;
+					}
+					catch (e) {}
+				}
+			}
+		}
+		catch (e) {}
+		return null;
+	},
+
+	getItemListPane(window, container) {
+		const view = this.getLibraryView(window, container);
+		if (view && typeof view.getElement === "function") {
+			try {
+				const pane = view.getElement("zotero-items-pane");
+				if (pane) return pane;
+			}
+			catch (e) {}
+		}
+		try {
+			return window.document.getElementById("zotero-items-pane");
+		}
+		catch (e) {}
+		return null;
+	},
+
+	getAllTagsPanel(window, container) {
+		const itemsPane = this.getItemListPane(window, container);
+		if (!itemsPane) return null;
+		for (const child of Array.from(itemsPane.children)) {
+			if (child.classList
+					&& child.classList.contains("zotero-tag-sort-all-panel")) {
+				return child;
+			}
+		}
+		return null;
+	},
+
+	toggleAllTagsPanel(window, suffix) {
+		const container = this.getContainerBySuffix(window, suffix);
+		if (!container) return;
+		if (this.getAllTagsPanel(window, container)) {
+			this.closeAllTagsPanel(window, container);
+			return;
+		}
+		this.openAllTagsPanel(window, container);
+	},
+
+	openAllTagsPanel(window, container) {
+		const doc = window.document;
+		const itemsPane = this.getItemListPane(window, container);
+		if (!itemsPane) return;
+		const suffix = this.getSortBarSuffix(container);
+
+		const panel = doc.createElement("div");
+		panel.id = this.getElementId("zotero-tag-sort-all-panel", suffix);
+		panel.className = "zotero-tag-sort-all-panel";
+		panel.setAttribute("role", "dialog");
+		panel.setAttribute("aria-modal", "true");
+		panel.setAttribute("tabindex", "-1");
+		const titleId = this.getElementId("zotero-tag-sort-all-title", suffix);
+		panel.setAttribute("aria-labelledby", titleId);
+
+		const header = doc.createElement("div");
+		header.className = "zotero-tag-sort-all-header";
+		const title = doc.createElement("div");
+		title.id = titleId;
+		title.className = "zotero-tag-sort-all-title";
+		title.textContent = this.t("allTagsTitle");
+		const summary = doc.createElement("div");
+		summary.className = "zotero-tag-sort-all-summary";
+		summary.textContent = this.t("loadingTags");
+		const close = doc.createElement("button");
+		close.id = this.getElementId("zotero-tag-sort-all-close", suffix);
+		close.className = "zotero-tag-sort-all-close";
+		close.type = "button";
+		close.title = this.t("close");
+		close.setAttribute("aria-label", this.t("close"));
+		close.textContent = "✕";
+		close.addEventListener("click", (ev) => {
+			ev.preventDefault();
+			ev.stopPropagation();
+			this.closeAllTagsPanel(window, container, true);
+		});
+		header.appendChild(title);
+		header.appendChild(summary);
+		header.appendChild(close);
+
+		const wrapper = doc.createElement("div");
+		wrapper.className = "zotero-tag-sort-all-table-wrap";
+		const table = doc.createElement("table");
+		table.className = "zotero-tag-sort-all-table";
+		const colgroup = doc.createElement("colgroup");
+		for (const key of ["index", "name", "count"]) {
+			const col = doc.createElement("col");
+			col.className = "zotero-tag-sort-all-col-" + key;
+			colgroup.appendChild(col);
+		}
+		table.appendChild(colgroup);
+
+		const thead = doc.createElement("thead");
+		const headerRow = doc.createElement("tr");
+		const columns = [
+			{ key: "order", label: this.t("indexColumn"), title: this.t("sortByOrderTitle"), thClass: "zotero-tag-sort-all-th-index" },
+			{ key: "name", label: this.t("tagColumn"), title: this.t("sortByNameTitle"), thClass: "zotero-tag-sort-all-th-name" },
+			{ key: "count", label: this.t("countColumn"), title: this.t("sortByCountTitle"), thClass: "zotero-tag-sort-all-th-count" },
+		];
+		for (const column of columns) {
+			const th = doc.createElement("th");
+			th.className = column.thClass;
+			th.setAttribute("scope", "col");
+			const sortButton = doc.createElement("button");
+			sortButton.type = "button";
+			sortButton.className = "zotero-tag-sort-all-sort";
+			sortButton.setAttribute("data-sort", column.key);
+			sortButton.title = column.title;
+			const sortLabel = doc.createElement("span");
+			sortLabel.textContent = column.label;
+			const arrow = doc.createElement("span");
+			arrow.className = "zotero-tag-sort-all-arrow";
+			arrow.setAttribute("aria-hidden", "true");
+			arrow.textContent = "↕";
+			sortButton.appendChild(sortLabel);
+			sortButton.appendChild(arrow);
+			sortButton.addEventListener("click", (ev) => {
+				ev.preventDefault();
+				ev.stopPropagation();
+				this.sortAllTagsPanel(window, container, column.key);
+			});
+			th.appendChild(sortButton);
+			headerRow.appendChild(th);
+		}
+		thead.appendChild(headerRow);
+		table.appendChild(thead);
+		const tbody = doc.createElement("tbody");
+		tbody.className = "zotero-tag-sort-all-tbody";
+		table.appendChild(tbody);
+		wrapper.appendChild(table);
+		panel.appendChild(header);
+		panel.appendChild(wrapper);
+
+		panel.addEventListener("keydown", (ev) => {
+			if (ev.key === "Escape") {
+				ev.preventDefault();
+				ev.stopPropagation();
+				this.closeAllTagsPanel(window, container, true);
+			}
+		});
+		panel.__zoteroTagSortState = {
+			container,
+			window,
+			suffix,
+			summary,
+			tbody,
+			close,
+			tags: null,
+			sortKey: "order",
+			sortDir: 1,
+		};
+
+		itemsPane.appendChild(panel);
+		itemsPane.classList.add("zotero-tag-sort-items-pane");
+		const showAllBtn = doc.getElementById(
+			this.getElementId("zotero-tag-sort-show-all-button", suffix)
+		);
+		if (showAllBtn) {
+			showAllBtn.classList.add("active");
+			showAllBtn.setAttribute("aria-expanded", "true");
+		}
+		this.updateAllTagsSortHeaders(panel);
+		try {
+			close.focus();
+		}
+		catch (e) {}
+		this.loadAllTagsPanel(window, container, panel);
+	},
+
+	closeAllTagsPanel(window, container, restoreFocus) {
+		const doc = window.document;
+		const panel = this.getAllTagsPanel(window, container);
+		const itemsPane = this.getItemListPane(window, container);
+		if (panel) {
+			const state = panel.__zoteroTagSortState;
+			if (state) state.closed = true;
+			panel.remove();
+		}
+		if (itemsPane) {
+			itemsPane.classList.remove("zotero-tag-sort-items-pane");
+		}
+		const suffix = this.getSortBarSuffix(container);
+		const showAllBtn = doc.getElementById(
+			this.getElementId("zotero-tag-sort-show-all-button", suffix)
+		);
+		if (showAllBtn) {
+			showAllBtn.classList.remove("active");
+			showAllBtn.setAttribute("aria-expanded", "false");
+			if (restoreFocus) {
+				try {
+					showAllBtn.focus();
+				}
+				catch (e) {}
+			}
+		}
+	},
+
+	getAllTagLibraryIDs(window, container) {
+		const libraryIDs = [];
+		try {
+			const tagSelector = this.getTagSelectorInstance(window, container);
+			if (tagSelector) {
+				if (Array.isArray(tagSelector.libraryIDs) && tagSelector.libraryIDs.length) {
+					libraryIDs.push(...tagSelector.libraryIDs);
+				}
+				else if (Number.isInteger(tagSelector.libraryID)) {
+					libraryIDs.push(tagSelector.libraryID);
+				}
+			}
+		}
+		catch (e) {}
+		if (!libraryIDs.length) {
+			const view = this.getLibraryView(window, container);
+			if (view && Number.isInteger(view.libraryID)) {
+				libraryIDs.push(view.libraryID);
+			}
+		}
+		if (!libraryIDs.length) {
+			try {
+				const id = window.ZoteroPane && window.ZoteroPane.getSelectedLibraryID
+					? window.ZoteroPane.getSelectedLibraryID()
+					: null;
+				if (Number.isInteger(id)) libraryIDs.push(id);
+			}
+			catch (e) {}
+		}
+		if (!libraryIDs.length) {
+			try {
+				libraryIDs.push(Zotero.Libraries.userLibraryID);
+			}
+			catch (e) {}
+		}
+		return Array.from(new Set(libraryIDs));
+	},
+
+	async fetchAllTagCounts(window, container) {
+		const libraryIDs = this.getAllTagLibraryIDs(window, container);
+		const counts = new Map();
+		const sql = "SELECT t.name AS name, COUNT(DISTINCT it.itemID) AS numItems "
+			+ "FROM tags t JOIN itemTags it ON it.tagID = t.tagID "
+			+ "JOIN items i ON i.itemID = it.itemID "
+			+ "WHERE i.libraryID = ? GROUP BY t.name";
+		for (const libraryID of libraryIDs) {
+			const rows = await Zotero.DB.queryAsync(sql, [libraryID]);
+			for (const row of rows || []) {
+				const name = row.name;
+				if (!counts.has(name)) counts.set(name, { name, count: 0 });
+				counts.get(name).count += Number(row.numItems) || 0;
+			}
+		}
+		return Array.from(counts.values());
+	},
+
+	async loadAllTagsPanel(window, container, panel) {
+		const state = panel.__zoteroTagSortState;
+		if (!state) return;
+		try {
+			const tags = await this.fetchAllTagCounts(window, container);
+			if (!panel.parentNode || state.closed) return;
+			tags.sort(this._comparator(this.getSortMode(), (row) => row.name));
+			state.tags = tags;
+			state.summary.textContent = this.t("allTagsSummary")
+				.replace("{count}", String(tags.length));
+			this.renderAllTagsPanel(panel);
+		}
+		catch (e) {
+			this.logError(e);
+			if (panel.parentNode) {
+				state.summary.textContent = this.t("loadError");
+			}
+		}
+	},
+
+	getSortedAllTagRows(state) {
+		const rows = state.tags.slice();
+		if (state.sortKey === "name") {
+			rows.sort(this._comparator(
+				state.sortDir === 1 ? "alpha-asc" : "alpha-desc",
+				(row) => row.name
+			));
+		}
+		else if (state.sortKey === "count") {
+			const byName = this._comparator("alpha-asc", (row) => row.name);
+			rows.sort((a, b) => state.sortDir * (a.count - b.count) || byName(a, b));
+		}
+		return rows;
+	},
+
+	renderAllTagsPanel(panel) {
+		const state = panel.__zoteroTagSortState;
+		if (!state) return;
+		const doc = panel.ownerDocument;
+		const tbody = state.tbody;
+		while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+		if (!state.tags) return;
+		const rows = this.getSortedAllTagRows(state);
+		if (!rows.length) {
+			const tr = doc.createElement("tr");
+			const td = doc.createElement("td");
+			td.colSpan = 3;
+			td.className = "zotero-tag-sort-all-empty";
+			td.textContent = this.t("emptyTags");
+			tr.appendChild(td);
+			tbody.appendChild(tr);
+			return;
+		}
+		for (let i = 0; i < rows.length; i++) {
+			const row = rows[i];
+			const tr = doc.createElement("tr");
+			tr.className = "zotero-tag-sort-all-row";
+			const indexCell = doc.createElement("td");
+			indexCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-index";
+			indexCell.textContent = String(i + 1);
+			const nameCell = doc.createElement("td");
+			nameCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-name";
+			nameCell.textContent = row.name;
+			const countCell = doc.createElement("td");
+			countCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-count";
+			countCell.textContent = String(row.count);
+			tr.appendChild(indexCell);
+			tr.appendChild(nameCell);
+			tr.appendChild(countCell);
+			tbody.appendChild(tr);
+		}
+	},
+
+	sortAllTagsPanel(window, container, key) {
+		const panel = this.getAllTagsPanel(window, container);
+		if (!panel) return;
+		const state = panel.__zoteroTagSortState;
+		if (!state || !state.tags) return;
+		if (key === "order") {
+			state.sortKey = "order";
+			state.sortDir = 1;
+		}
+		else if (state.sortKey === key) {
+			state.sortDir = state.sortDir === 1 ? -1 : 1;
+		}
+		else {
+			state.sortKey = key;
+			state.sortDir = key === "count" ? -1 : 1;
+		}
+		this.updateAllTagsSortHeaders(panel);
+		this.renderAllTagsPanel(panel);
+	},
+
+	updateAllTagsSortHeaders(panel) {
+		const state = panel.__zoteroTagSortState;
+		if (!state) return;
+		for (const button of panel.querySelectorAll(".zotero-tag-sort-all-sort")) {
+			const key = button.getAttribute("data-sort");
+			const active = key === state.sortKey;
+			button.classList.toggle("active", active);
+			button.setAttribute("aria-pressed", active ? "true" : "false");
+			const arrow = button.querySelector(".zotero-tag-sort-all-arrow");
+			if (arrow) {
+				arrow.textContent = active
+					? (state.sortDir === 1 ? "↑" : "↓")
+					: "↕";
 			}
 		}
 	},

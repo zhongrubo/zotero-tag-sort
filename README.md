@@ -58,7 +58,26 @@ native filter box stays below the tag list.
 > proxy for creation order (higher ID = newer) — the most reliable ordering available without
 > extra bookkeeping.
 
-### 3. 标签左对齐、表格化 / Left-aligned, table-like list
+### 3. 显示全部标签页 / Show-all tag page
+
+排序按钮和「取消选择」按钮右侧新增 **「显示全部」** 按钮。点击后会在文献列表区域打开
+标签总览页：页面与文献列表区域同尺寸，并随该区域的宽度和高度自动调整，不固定宽度。
+
+总览页展示三列：
+
+| 序号 | 标签名称 | 文献数量 |
+| --- | --- | --- |
+| 按当前显示顺序重新编号 | 标签名称 | 该标签在整个当前文库中关联的文献数 |
+
+点击列头可按标签名称或文献数量排序，再次点击切换方向；点击「序号」恢复标签栏当前排序。
+总览页同样使用浅灰 / 白色斑马纹背景。
+
+The **Show all** button to the right of Sort and Clear opens an all-tags overview in the
+item-list area. The page matches that area's size and follows its width and height. It shows
+No., Tag name, and Items columns; click a column header to sort by name or item count (click
+again to reverse), or click No. to restore the tag-bar order. The same zebra stripes are used.
+
+### 4. 标签左对齐、表格化 / Left-aligned, table-like list
 
 标签列表改为**单列**布局：每个标签独占一行、左对齐、行高一致、宽度统一，呈现类似表格的
 整齐效果，不再因名称长短而参差不齐。
@@ -66,14 +85,14 @@ native filter box stays below the tag list.
 Tags are laid out in a single column: one tag per row, left-aligned, uniform row height and
 width — a tidy, table-like list.
 
-### 4. 原生风格与深色模式 / Native style & dark mode
+### 5. 原生风格与深色模式 / Native style & dark mode
 
 所有新增 UI 均使用 Zotero 的设计令牌（`--fill-*`、`--color-*`、`--material-*`），
 字体、字号、颜色、间距与原生一致，并随系统 / Zotero 主题自动切换浅色与深色。
 
 All added UI uses Zotero design tokens and follows the app theme automatically.
 
-### 5. 保留原生筛选 / Native filtering preserved
+### 6. 保留原生筛选 / Native filtering preserved
 
 本插件**仅**对标签的展示与排序做优化。勾选标签过滤文献的交互、操作反馈与筛选逻辑均未改动。
 
@@ -181,8 +200,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.3.0
+git push origin v1.3.0
 ```
 
 ---

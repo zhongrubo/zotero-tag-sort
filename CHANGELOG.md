@@ -3,6 +3,19 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.3.0] - 2026-12-27
+
+### 新增 / Added
+
+- 在排序按钮和「取消选择」按钮右侧新增「显示全部」按钮。点击后在文献列表区域打开
+  标签总览页，页面与文献列表区域同尺寸，并随其宽度和高度自动调整。
+  Added a "Show all" button next to Sort and Clear. It opens an all-tags overview in the
+  item-list area; the page matches that area's size and follows its width and height.
+- 总览页依次展示「序号 / 标签名称 / 文献数量」三列，使用与标签列表一致的浅灰 / 白色
+  斑马纹背景。点击列头可按标签名称或文献数量排序，点击「序号」恢复标签栏当前排序。
+  The overview has No. / Tag name / Items columns, uses the same zebra stripes, and supports
+  sorting by name or item count from its column headers (click No. to restore the tag-bar order).
+
 ## [1.2.0] - 2026-12-27
 
 ### 新增 / Added
@@ -94,6 +107,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.3.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.1.0...v1.1.1
