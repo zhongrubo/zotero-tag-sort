@@ -305,7 +305,7 @@
 }
 
 .zotero-tag-sort-all-th-count .zotero-tag-sort-all-sort {
-	justify-content: flex-end;
+	justify-content: center;
 }
 
 .zotero-tag-sort-all-sort:hover {
@@ -366,7 +366,7 @@
 }
 
 .zotero-tag-sort-all-cell-count {
-	text-align: right;
+	text-align: center;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }
