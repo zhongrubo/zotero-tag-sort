@@ -3,6 +3,16 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.6.1] - 2026-12-28
+
+### 改进 / Improved
+
+- 「显示全部」总览页的选择交互与侧边栏标签一致：点击标签行任意位置（或复选框）即可
+  选中 / 取消选中，并立即筛选右侧文献列表；选中行采用与侧边栏选中标签相同的颜色和文字颜色。
+  Overview selection now matches the sidebar tag selector: clicking anywhere on a tag row (or
+  its checkbox) toggles selection and immediately filters the item list; selected rows use the
+  same colors as selected sidebar tags.
+
 ## [1.6.0] - 2026-12-28
 
 ### 新增 / Added
@@ -172,6 +182,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[1.6.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.5.2...v1.6.0
 [1.5.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.5.0...v1.5.1

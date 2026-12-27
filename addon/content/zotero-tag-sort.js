@@ -1760,7 +1760,26 @@ var ZoteroTagSort = {
 			const tbody = state.tbodies[targetIndex];
 			const tr = doc.createElement("tr");
 			tr.className = "zotero-tag-sort-all-row";
+			tr.setAttribute(
+				"aria-selected",
+				selected.has(row.name) ? "true" : "false"
+			);
 			if (selected.has(row.name)) tr.classList.add("selected");
+			tr.addEventListener("click", (ev) => {
+				// Match the sidebar tag rows: clicking anywhere on a tag row
+				// toggles it, with the native checkbox/label handling its own
+				// click so the toggle is not applied twice.
+				if (ev.target && ev.target.closest
+						&& ev.target.closest("input, label, button, a, select")) {
+					return;
+				}
+				this.toggleOverviewTagSelection(
+					state.window,
+					state.container,
+					panel,
+					row.name
+				);
+			});
 			const indexCell = doc.createElement("td");
 			indexCell.className = "zotero-tag-sort-all-cell zotero-tag-sort-all-cell-index";
 			indexCell.textContent = String(i + 1);
@@ -1827,7 +1846,10 @@ var ZoteroTagSort = {
 			const checked = selected.has(name);
 			if (checkbox.checked !== checked) checkbox.checked = checked;
 			const row = checkbox.closest("tr");
-			if (row) row.classList.toggle("selected", checked);
+			if (row) {
+				row.classList.toggle("selected", checked);
+				row.setAttribute("aria-selected", checked ? "true" : "false");
+			}
 		}
 		if (state.clear) state.clear.disabled = selected.size === 0;
 	},

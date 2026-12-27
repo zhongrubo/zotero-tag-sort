@@ -88,6 +88,9 @@ total width fixed, and persists the resulting proportions for the next time the 
 填充，每栏都有自己的排序表头、可拖拽列宽和斑马纹背景。排序、选择和手动列宽在分栏切换后
 保持不变。
 
+点击标签行的任意位置（或复选框）即可选中 / 取消选中，并在背景中立即筛选右侧的文献列表；
+选中行的颜色和文字颜色与侧边栏的选中标签一致。
+
 Each row has a checkbox that selects/deselects the tag in sync with the sidebar tag filter;
 the overview header's Clear button clears all selected tags. The Columns selector switches
 between **1 / 2 / 3 columns**; rows fill in index order, and every column keeps its own
@@ -237,8 +240,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v1.6.0
-git push origin v1.6.0
+git tag v1.6.1
+git push origin v1.6.1
 ```
 
 ---

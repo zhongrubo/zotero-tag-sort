@@ -406,6 +406,24 @@
 	background-color: var(--zotero-tag-sort-zebra-odd);
 }
 
+/* A selected row uses the same selected colors as a selected sidebar tag. */
+.zotero-tag-sort-all-table tbody tr {
+	cursor: pointer;
+}
+
+.zotero-tag-sort-all-table tbody tr.selected {
+	color: var(--color-background);
+	background-color: var(--fill-secondary);
+}
+
+.zotero-tag-sort-all-table tbody tr.selected:hover {
+	opacity: 0.75;
+}
+
+.zotero-tag-sort-all-table tbody tr.selected .zotero-tag-sort-all-cell {
+	color: inherit;
+}
+
 .zotero-tag-sort-all-cell {
 	padding: 6px 8px;
 	vertical-align: top;
