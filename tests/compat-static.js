@@ -131,6 +131,10 @@ check('settings CSS has collapsible panel and help popover styles',
 	settingsCss.includes('.zts-panel.is-collapsed') && settingsCss.includes('.zts-help-dialog'));
 check('settings CSS right-aligns row action buttons',
 	/\.zts-v\s*>\s*\.zts-btn\s*\{[^}]*margin-inline-start:\s*auto/.test(settingsCss));
+const mainCss = read(path.join(ROOT, 'addon', 'style.css'));
+check('overview zebra stripes use the lighter shade',
+	/\.zotero-tag-sort-all-panel\s*\{[^}]*--zotero-tag-sort-zebra-odd:\s*#f7f7f7/.test(mainCss)
+	&& /@media \(prefers-color-scheme: dark\)\s*\{\s*\.zotero-tag-sort-all-panel\s*\{[^}]*--zotero-tag-sort-zebra-even:\s*#2f2f32/.test(mainCss));
 
 let failed = 0;
 for (const item of checks) {

@@ -115,6 +115,18 @@
 	}
 }
 
+/* The maximized overview has a larger surface than the sidebar, so its
+ * darker zebra stripe is a touch lighter in both light and dark themes. */
+.zotero-tag-sort-all-panel {
+	--zotero-tag-sort-zebra-odd: #f7f7f7;
+}
+
+@media (prefers-color-scheme: dark) {
+	.zotero-tag-sort-all-panel {
+		--zotero-tag-sort-zebra-even: #2f2f32;
+	}
+}
+
 /* Single-column, table-like list: each tag occupies one full-width,
  * left-aligned row with a consistent height (the virtualized positions are
  * overridden in JS; here we stretch each row to a uniform width). This is

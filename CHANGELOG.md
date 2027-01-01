@@ -25,9 +25,13 @@
   偏好同步移除 `diagnostics`；核心的兼容诊断 API 仍保留供回归测试使用。
   Removed the diagnostics card from the settings page (three panels now) and dropped
   `diagnostics` from the default collapsed-panel preference.
-- **测试**：静态契约测试扩展到 61 项，新增设置页面板数量、胶囊开关、帮助浮层、无重复标题、
+- **最大化页斑马纹调浅**：总览页的深色斑马纹比侧边栏略浅一档（浅色 `#f7f7f7`，深色 `#2f2f32`）；
+  侧边栏保持原色。
+  The overview's darker zebra stripe is one step lighter than the sidebar's (`#f7f7f7` in light
+  mode, `#2f2f32` in dark mode); the sidebar is unchanged.
+- **测试**：静态契约测试扩展到 62 项，新增设置页面板数量、胶囊开关、帮助浮层、无重复标题、
   深色模式令牌与按钮右对齐检查。
-  Expanded the static contract test to 61 checks, covering the settings-page panels, switches,
+  Expanded the static contract test to 62 checks, covering the settings-page panels, switches,
   help popover, title rule, dark-mode tokens, and right-aligned row buttons.
 
 ## [2.1.1] - 2026-12-28

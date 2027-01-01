@@ -17,14 +17,16 @@ tag still filters items exactly as before).
 
 ### 1. 斑马纹标签 / Zebra-striped tags
 
-去掉标签线框，改为**浅灰色与白色交替**的整行斑马纹背景（浅色主题为 `#f3f3f3` / `#ffffff`，
+去掉标签线框，改为**浅灰色与白色交替**的整行斑马纹背景（侧边栏浅色主题为 `#f3f3f3` / `#ffffff`，
 深色主题使用深灰交替色）。奇偶色按标签在排序后列表中的索引稳定分配，虚拟化列表滚动时
-条纹不会跳变；选中标签保留 Zotero 原生选中样式，悬停反馈也保留。
+条纹不会跳变；选中标签保留 Zotero 原生选中样式，悬停反馈也保留。最大化页的斑马纹略浅一档：
+浅色主题深色条为 `#f7f7f7`，深色主题深色条为 `#2f2f32`（侧边栏保持原值）。
 
 The tag wireframe is replaced by alternating light-gray and white full-row zebra stripes
 (`#f3f3f3` / `#ffffff` in light mode, with dark neutral stripes in dark mode). The parity
 follows the sorted tag index, so it stays stable while scrolling a virtualized list; selected
-tags keep Zotero's native selected style and hover feedback.
+tags keep Zotero's native selected style and hover feedback. The maximized overview uses a
+slightly lighter dark stripe: `#f7f7f7` in light mode and `#2f2f32` in dark mode.
 
 ### 2. 排序下拉菜单 / Sort dropdown
 
@@ -367,7 +369,7 @@ git push origin v2.2.0
 
 ```sh
 node tests/headless-regression.js   # 78 项无头运行时检查（需本机 Zotero）
-node tests/compat-static.js         # 61 项兼容层 / 模块化静态检查
+node tests/compat-static.js         # 62 项兼容层 / 模块化静态检查
 node tests/compat-contract.js       # 22 项 Zotero 7/10 与 Zotero 11 兼容层契约检查（无需 Zotero）
 node tests/performance-baseline.js  # 1k / 5k / 10k 标签性能基线（需本机 Zotero）
 ```
