@@ -203,13 +203,29 @@ feedback, and logic are untouched.
 - **启用插件功能（回退开关）**：关闭后立即恢复 Zotero 原生标签选择器并移除所有插件 UI，
   设置页仍可打开，再次勾选即可恢复。
 
-设置页宽度始终填满设置内容区，不设固定的最小或最大宽度；设置窗口缩窄时，设置行会自动换行。
+设置页的视觉与交互参考翻译收藏插件的设置页规范：
 
-The **Zotero Tag Sort** settings page exposes the default sort, table/zebra toggle, default
-column count (auto 1–3 or fixed 1–10), automatic index width, reset default column widths,
-reset the whole overview layout, per-button visibility, runtime diagnostics, and a fallback
-switch that restores Zotero's native tag selector. Its width always fills the Settings content
-column with no fixed min/max width, and rows wrap when the window is narrowed.
+- **不重复页面标题**：由 Zotero 设置面板注入插件名，页面内不再放同名 h1。
+- **四个可折叠分组**：标签显示、最大化页、按钮显示、诊断信息；默认只展开第一组，折叠状态
+  会记住（`collapsedPanels` 偏好），面板标题带图标与展开箭头。
+- **统一的标签 / 控件 / 帮助三列网格**：每个选项右侧有圆形 `?` 按钮，点击打开带指向箭头的
+  使用说明浮层；支持点击遮罩、关闭按钮、知道了按钮与 Esc 关闭，并处理焦点回到触发按钮。
+- **胶囊开关**：所有布尔选项使用 24×15px 胶囊开关，带 `.is-on` 状态过渡；下拉框与按钮统一
+  30px 高，恢复类按钮 128px 宽。
+- **状态胶囊**：保存、重置与错误反馈显示在页面右上方；成功提示 4 秒后自动消失，错误保持。
+- **浅色 / 深色主题**：使用独立的 `--zts-*` 设计令牌（背景、面板、边框、文字、强调色、控件底色），
+  深色模式通过 `prefers-color-scheme: dark` 自动切换。
+- 页面宽度始终填满设置内容区，不设固定最小 / 最大宽度。
+
+The settings page follows the Translation Notebook settings-page conventions: no duplicated
+page title, four collapsible panels (first expanded, state remembered), a three-column
+label / control / help grid with circular `?` buttons that open anchored help popovers, pill
+switches, compact 30px selects and buttons, a top-right transient status pill, and light/dark
+`--zts-*` design tokens. The pane still fills the available settings width fluidly.
+
+It exposes the default sort, table/zebra toggle, default column count (auto 1–3 or fixed 1–10),
+automatic index width, reset default column widths, reset the whole overview layout, per-button
+visibility, runtime diagnostics, and a fallback switch that restores Zotero's native tag selector.
 
 ---
 
@@ -246,7 +262,7 @@ it applies immediately and is remembered.
 | --- | --- |
 | Zotero | 7.0 – 11.x（manifest 允许 `7.0` ~ `11.*`，已在 11.0 验证） |
 | 平台 Platform | Windows / macOS / Linux |
-| 性能 Performance | 排序 O(n log n)；总览页用 DocumentFragment 批量构建与事件委托；本机 10,000 标签打开约 0.17–0.22s（见性能基线） |
+| 性能 Performance | 排序 O(n log n)；总览页用 DocumentFragment 批量构建与事件委托；本机 10,000 标签打开约 0.18–0.23s（见性能基线） |
 | 兼容层 Compat layer | Zotero DOM、标签选择器、模块加载路径、React fiber 与标签计数 SQL 集中在 `content/compat.js` |
 | 回退开关 Fallback | 设置页「启用插件功能」可随时回到 Zotero 原生标签选择器 |
 
@@ -322,6 +338,7 @@ tests/performance-baseline.json # 本机记录的基线结果
 | `extensions.zotero-tag-sort.showShowAllButton` | `true` | 是否显示侧边栏「最大化」按钮 |
 | `extensions.zotero-tag-sort.enabled` | `true` | 总开关 / 回退开关；`false` 时恢复 Zotero 原生标签选择器 |
 | `extensions.zotero-tag-sort.prefSchemaVersion` | `0`（启动后迁移为 `2`） | 偏好 schema 版本；启动时自动把旧版本归一化到当前版本 |
+| `extensions.zotero-tag-sort.collapsedPanels` | `["overview","buttons","diagnostics"]`（JSON 字符串） | 设置页中折叠的分组面板 |
 
 可在 Zotero 的 `about:config` 中修改。
 也可以在 Zotero「设置 → Zotero Tag Sort」中修改。Both can also be changed in
@@ -340,8 +357,8 @@ GitHub Releases `update.json`. To release, push a `v*` tag — CI builds the `.x
 generates `update.json`, and creates a Release automatically.
 
 ```sh
-git tag v2.1.1
-git push origin v2.1.1
+git tag v2.2.0
+git push origin v2.2.0
 ```
 
 ---
@@ -352,7 +369,7 @@ git push origin v2.1.1
 
 ```sh
 node tests/headless-regression.js   # 78 项无头运行时检查（需本机 Zotero）
-node tests/compat-static.js         # 54 项兼容层 / 模块化静态检查
+node tests/compat-static.js         # 60 项兼容层 / 模块化静态检查
 node tests/compat-contract.js       # 22 项 Zotero 7/10 与 Zotero 11 兼容层契约检查（无需 Zotero）
 node tests/performance-baseline.js  # 1k / 5k / 10k 标签性能基线（需本机 Zotero）
 ```
@@ -370,13 +387,13 @@ bootstrap 加载顺序与设置页控件。设置 `KEEP_TEST_DIR=1` 可保留临
 
 ### 性能基线 / Performance baseline
 
-本机记录（macOS，darwin arm64，Zotero 11.0，插件 2.1.1；无头模式；每组两次测量，第二次为热态）：
+本机记录（macOS，darwin arm64，Zotero 11.0，插件 2.2.0；无头模式；每组两次测量，第二次为热态）：
 
 | 标签数 | 打开总览（冷 / 热） | 按名称排序（热） | 按数量排序（热） | 搜索输入（热） | 切换 3 栏（热） |
 | --- | --- | --- | --- | --- | --- |
-| 1,000 | 42 / 45 ms | 8 ms | 5 ms | 3 ms | 36 ms |
-| 5,000 | 118 / 131 ms | 34 ms | 20 ms | 5 ms | 144 ms |
-| 10,000 | 218 / 174 ms | 60 ms | 37 ms | 7 ms | 280 ms |
+| 1,000 | 59 / 50 ms | 10 ms | 6 ms | 2 ms | 43 ms |
+| 5,000 | 120 / 110 ms | 29 ms | 19 ms | 4 ms | 141 ms |
+| 10,000 | 227 / 177 ms | 65 ms | 38 ms | 8 ms | 290 ms |
 
 打开耗时包含 SQL 计数、排序与行渲染；排序、搜索、分栏切换为同步交互耗时。不同机器与磁盘
 会有差异，以 `node tests/performance-baseline.js` 在本机重新测量的结果为准。

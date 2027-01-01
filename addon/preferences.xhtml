@@ -3,29 +3,29 @@
       id="zts-preferences-root"
       class="zts-prefs">
 	<html:div class="zts-page main-section">
-		<html:p class="zts-intro">
-			调整 Zotero Tag Sort 的默认排序与标签列表显示。设置会自动保存。
-			<html:span class="zts-intro-en">Configure Zotero Tag Sort. Changes are saved automatically.</html:span>
-		</html:p>
 
-		<html:section class="zts-card">
-			<html:h2 class="zts-card-title">标签显示 / Tag display</html:h2>
+		<html:header class="zts-hero">
+			<html:span class="zts-state" id="zts-prefs-status" role="status" aria-live="polite"></html:span>
+		</html:header>
 
-			<html:div class="zts-row zts-row-check">
-				<html:label class="zts-check" for="zts-pref-enabled">
-					<html:input type="checkbox" id="zts-pref-enabled"/>
-					<html:span>启用插件功能（回退开关）</html:span>
-				</html:label>
-				<html:p class="zts-hint">
-					关闭后立即恢复 Zotero 原生标签选择器并移除所有插件按钮与总览页，设置页仍可使用；再次勾选即可恢复。
-					Fallback switch: turning this off restores Zotero's native tag selector and removes all plugin buttons and the overview immediately. The settings pane stays available to re-enable it.
-				</html:p>
+		<!-- 1 标签显示 -->
+		<html:section class="zts-panel" id="zts-panel-display" data-zts-panel="display">
+			<html:h2 class="zts-panel-h"><html:button type="button" class="zts-panel-toggle" aria-expanded="true" title="标签显示"><html:span class="zts-panel-icon" data-icon="display" aria-hidden="true"></html:span>标签显示</html:button></html:h2>
+
+			<html:div class="zts-row">
+				<html:label class="zts-k" for="zts-pref-enabled">启用插件功能</html:label>
+				<html:div class="zts-v">
+					<html:label class="zts-check">
+						<html:input type="checkbox" id="zts-pref-enabled" role="switch"/>
+					</html:label>
+				</html:div>
+				<html:button type="button" class="zts-help-btn" data-help="enabled" aria-label="启用插件功能使用说明" title="使用说明" aria-haspopup="dialog"><html:span class="zts-help-disc">?</html:span></html:button>
 			</html:div>
 
 			<html:div class="zts-row">
-				<html:label class="zts-label" for="zts-pref-sort-mode">默认排序方式</html:label>
-				<html:div class="zts-control">
-					<html:select id="zts-pref-sort-mode">
+				<html:label class="zts-k" for="zts-pref-sort-mode">默认排序方式</html:label>
+				<html:div class="zts-v">
+					<html:select id="zts-pref-sort-mode" class="zts-select">
 						<html:option value="alpha-asc">首字母 A → Z</html:option>
 						<html:option value="alpha-desc">首字母 Z → A</html:option>
 						<html:option value="time-desc">添加时间 新 → 旧</html:option>
@@ -33,32 +33,29 @@
 						<html:option value="length-asc">名称长度 短 → 长</html:option>
 						<html:option value="length-desc">名称长度 长 → 短</html:option>
 					</html:select>
-					<html:p class="zts-hint">
-						默认排序会保存，并作为标签栏与总览页的基础排序；也可以随时使用标签列表上方的「排序」菜单切换。
-						The default order is saved and used as the base order for the tag bar and overview. The Sort menu above the tag list switches it at any time.
-					</html:p>
 				</html:div>
+				<html:button type="button" class="zts-help-btn" data-help="sort" aria-label="默认排序方式使用说明" title="使用说明" aria-haspopup="dialog"><html:span class="zts-help-disc">?</html:span></html:button>
 			</html:div>
 
-			<html:div class="zts-row zts-row-check">
-				<html:label class="zts-check" for="zts-pref-table-layout">
-					<html:input type="checkbox" id="zts-pref-table-layout"/>
-					<html:span>启用单列表格布局与斑马纹背景</html:span>
-				</html:label>
-				<html:p class="zts-hint">
-					此布局开关在重启 Zotero 后生效；关闭后标签选择器保留原生布局。
-					The layout switch takes effect after restarting Zotero.
-				</html:p>
+			<html:div class="zts-row">
+				<html:label class="zts-k" for="zts-pref-table-layout">单列表格布局</html:label>
+				<html:div class="zts-v">
+					<html:label class="zts-check">
+						<html:input type="checkbox" id="zts-pref-table-layout" role="switch"/>
+					</html:label>
+				</html:div>
+				<html:button type="button" class="zts-help-btn" data-help="table" aria-label="单列表格布局使用说明" title="使用说明" aria-haspopup="dialog"><html:span class="zts-help-disc">?</html:span></html:button>
 			</html:div>
 		</html:section>
 
-		<html:section class="zts-card">
-			<html:h2 class="zts-card-title">最大化页 / Overview</html:h2>
+		<!-- 2 最大化页 -->
+		<html:section class="zts-panel is-collapsed" id="zts-panel-overview" data-zts-panel="overview">
+			<html:h2 class="zts-panel-h"><html:button type="button" class="zts-panel-toggle" aria-expanded="false" title="最大化页"><html:span class="zts-panel-icon" data-icon="overview" aria-hidden="true"></html:span>最大化页</html:button></html:h2>
 
 			<html:div class="zts-row">
-				<html:label class="zts-label" for="zts-pref-column-count">默认分栏</html:label>
-				<html:div class="zts-control">
-					<html:select id="zts-pref-column-count">
+				<html:label class="zts-k" for="zts-pref-column-count">默认分栏</html:label>
+				<html:div class="zts-v">
+					<html:select id="zts-pref-column-count" class="zts-select">
 						<html:option value="0">自动（按宽度 1–3 栏）</html:option>
 						<html:option value="1">1 栏</html:option>
 						<html:option value="2">2 栏</html:option>
@@ -71,79 +68,100 @@
 						<html:option value="9">9 栏</html:option>
 						<html:option value="10">10 栏</html:option>
 					</html:select>
-					<html:p class="zts-hint">
-						自动模式在总览页宽度达到 700px / 1000px 时显示 2 / 3 栏。
-						Auto shows 2 or 3 columns when the overview is at least 700px or 1000px wide.
-					</html:p>
+				</html:div>
+				<html:button type="button" class="zts-help-btn" data-help="columns" aria-label="默认分栏使用说明" title="使用说明" aria-haspopup="dialog"><html:span class="zts-help-disc">?</html:span></html:button>
+			</html:div>
+
+			<html:div class="zts-row">
+				<html:label class="zts-k" for="zts-pref-index-auto">自动适配序号列宽</html:label>
+				<html:div class="zts-v">
+					<html:label class="zts-check">
+						<html:input type="checkbox" id="zts-pref-index-auto" role="switch"/>
+					</html:label>
+				</html:div>
+				<html:button type="button" class="zts-help-btn" data-help="index" aria-label="自动适配序号列宽使用说明" title="使用说明" aria-haspopup="dialog"><html:span class="zts-help-disc">?</html:span></html:button>
+			</html:div>
+
+			<html:div class="zts-row">
+				<html:span class="zts-k">列宽</html:span>
+				<html:div class="zts-v">
+					<html:button type="button" id="zts-reset-column-widths" class="zts-btn">恢复默认列宽</html:button>
+				</html:div>
+				<html:button type="button" class="zts-help-btn" data-help="reset-widths" aria-label="恢复默认列宽使用说明" title="使用说明" aria-haspopup="dialog"><html:span class="zts-help-disc">?</html:span></html:button>
+			</html:div>
+
+			<html:div class="zts-row">
+				<html:span class="zts-k">页面布局</html:span>
+				<html:div class="zts-v">
+					<html:button type="button" id="zts-reset-overview-layout" class="zts-btn">恢复总览页默认布局</html:button>
+				</html:div>
+				<html:button type="button" class="zts-help-btn" data-help="reset-layout" aria-label="恢复总览页默认布局使用说明" title="使用说明" aria-haspopup="dialog"><html:span class="zts-help-disc">?</html:span></html:button>
+			</html:div>
+		</html:section>
+
+		<!-- 3 按钮显示 -->
+		<html:section class="zts-panel is-collapsed" id="zts-panel-buttons" data-zts-panel="buttons">
+			<html:h2 class="zts-panel-h"><html:button type="button" class="zts-panel-toggle" aria-expanded="false" title="按钮显示"><html:span class="zts-panel-icon" data-icon="buttons" aria-hidden="true"></html:span>按钮显示</html:button></html:h2>
+
+			<html:div class="zts-row">
+				<html:label class="zts-k" for="zts-pref-show-sort">排序按钮</html:label>
+				<html:div class="zts-v">
+					<html:label class="zts-check">
+						<html:input type="checkbox" id="zts-pref-show-sort" role="switch"/>
+					</html:label>
+				</html:div>
+				<html:button type="button" class="zts-help-btn" data-help="show-sort" aria-label="排序按钮使用说明" title="使用说明" aria-haspopup="dialog"><html:span class="zts-help-disc">?</html:span></html:button>
+			</html:div>
+
+			<html:div class="zts-row">
+				<html:label class="zts-k" for="zts-pref-show-clear">取消选择按钮</html:label>
+				<html:div class="zts-v">
+					<html:label class="zts-check">
+						<html:input type="checkbox" id="zts-pref-show-clear" role="switch"/>
+					</html:label>
+				</html:div>
+				<html:button type="button" class="zts-help-btn" data-help="show-clear" aria-label="取消选择按钮使用说明" title="使用说明" aria-haspopup="dialog"><html:span class="zts-help-disc">?</html:span></html:button>
+			</html:div>
+
+			<html:div class="zts-row">
+				<html:label class="zts-k" for="zts-pref-show-show-all">最大化按钮</html:label>
+				<html:div class="zts-v">
+					<html:label class="zts-check">
+						<html:input type="checkbox" id="zts-pref-show-show-all" role="switch"/>
+					</html:label>
+				</html:div>
+				<html:button type="button" class="zts-help-btn" data-help="show-show-all" aria-label="最大化按钮使用说明" title="使用说明" aria-haspopup="dialog"><html:span class="zts-help-disc">?</html:span></html:button>
+			</html:div>
+		</html:section>
+
+		<!-- 4 诊断信息 -->
+		<html:section class="zts-panel is-collapsed" id="zts-panel-diagnostics" data-zts-panel="diagnostics">
+			<html:h2 class="zts-panel-h"><html:button type="button" class="zts-panel-toggle" aria-expanded="false" title="诊断信息"><html:span class="zts-panel-icon" data-icon="info" aria-hidden="true"></html:span>诊断信息</html:button></html:h2>
+
+			<html:div class="zts-row">
+				<html:span class="zts-k">运行状态</html:span>
+				<html:div class="zts-v">
+					<html:button type="button" id="zts-refresh-diagnostics" class="zts-btn">刷新诊断信息</html:button>
+				</html:div>
+				<html:button type="button" class="zts-help-btn" data-help="diagnostics" aria-label="诊断信息使用说明" title="使用说明" aria-haspopup="dialog"><html:span class="zts-help-disc">?</html:span></html:button>
+			</html:div>
+
+			<html:pre id="zts-diagnostics" class="zts-diagnostics" aria-live="polite"></html:pre>
+		</html:section>
+
+		<!-- 使用说明弹层 -->
+		<html:div id="zts-help-layer" class="zts-help-layer" hidden="true">
+			<html:div class="zts-help-dialog" role="dialog" aria-modal="true" aria-labelledby="zts-help-title">
+				<html:div class="zts-help-head">
+					<html:span class="zts-help-disc zts-help-head-icon" aria-hidden="true">?</html:span>
+					<html:span class="zts-help-title" id="zts-help-title">使用说明</html:span>
+					<html:button type="button" id="zts-help-close" class="zts-help-close" title="关闭使用说明" aria-label="关闭使用说明">×</html:button>
+				</html:div>
+				<html:div class="zts-help-body" id="zts-help-body"></html:div>
+				<html:div class="zts-help-foot">
+					<html:button type="button" id="zts-help-ok" class="zts-btn" title="知道了">知道了</html:button>
 				</html:div>
 			</html:div>
-
-			<html:div class="zts-row zts-row-check">
-				<html:label class="zts-check" for="zts-pref-index-auto">
-					<html:input type="checkbox" id="zts-pref-index-auto"/>
-					<html:span>自动适配序号列宽</html:span>
-				</html:label>
-				<html:p class="zts-hint">
-					开启后序号列按位数自动取宽（1 / 2 / 3 位约 34 / 40 / 48px）；手动拖动序号列会自动切到手动宽度，并保留手动宽度。
-					When on, the index column fits its digits (about 34 / 40 / 48px). Dragging the index column switches to and keeps a manual width.
-				</html:p>
-			</html:div>
-
-			<html:div class="zts-row zts-row-reset">
-				<html:button type="button" id="zts-reset-column-widths" class="zts-button">
-					恢复默认列宽
-				</html:button>
-				<html:button type="button" id="zts-reset-overview-layout" class="zts-button">
-					恢复总览页默认布局
-				</html:button>
-				<html:p class="zts-hint">
-					「恢复默认列宽」只重置三列比例（14 / 64 / 22）并恢复自动序号宽度；
-					「恢复总览页默认布局」另外把分栏恢复为 1 栏。重新打开最大化页后生效。
-					Restore default column widths resets the three proportions and auto index sizing;
-					restore default overview layout also resets the column count to 1. Reopen the page to apply.
-				</html:p>
-			</html:div>
-		</html:section>
-
-		<html:section class="zts-card">
-			<html:h2 class="zts-card-title">按钮显示 / Buttons</html:h2>
-			<html:p class="zts-hint">
-				控制标签列表上方排序栏中的按钮（按钮隐藏后对应操作仍可通过菜单或重新开启此设置使用）。
-				Choose which buttons appear in the tag bar. Hidden actions can be restored here.
-			</html:p>
-			<html:div class="zts-row zts-row-buttons">
-				<html:label class="zts-check" for="zts-pref-show-sort">
-					<html:input type="checkbox" id="zts-pref-show-sort"/>
-					<html:span>排序</html:span>
-				</html:label>
-				<html:label class="zts-check" for="zts-pref-show-clear">
-					<html:input type="checkbox" id="zts-pref-show-clear"/>
-					<html:span>取消选择</html:span>
-				</html:label>
-				<html:label class="zts-check" for="zts-pref-show-show-all">
-					<html:input type="checkbox" id="zts-pref-show-show-all"/>
-					<html:span>最大化</html:span>
-				</html:label>
-			</html:div>
-		</html:section>
-
-		<html:section class="zts-card">
-			<html:h2 class="zts-card-title">诊断信息 / Diagnostics</html:h2>
-			<html:pre id="zts-diagnostics" class="zts-diagnostics" aria-live="polite"></html:pre>
-			<html:div class="zts-row zts-row-reset">
-				<html:button type="button" id="zts-refresh-diagnostics" class="zts-button">
-					刷新诊断信息
-				</html:button>
-				<html:p class="zts-hint">
-					包含插件与 Zotero 版本、偏好版本、当前排序与分栏设置，方便排查兼容问题。
-					Shows plugin/Zotero versions, preference schema, sort and column settings for troubleshooting.
-				</html:p>
-			</html:div>
-		</html:section>
-
-		<html:p class="zts-note">
-			「最大化」按钮位于标签列表上方的排序栏中，会打开或还原标签总览页。
-		</html:p>
-		<html:p id="zts-prefs-status" class="zts-status" aria-live="polite"></html:p>
+		</html:div>
 	</html:div>
 </vbox>

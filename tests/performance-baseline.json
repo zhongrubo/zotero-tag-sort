@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-27T18:30:04.324Z",
+  "generatedAt": "2027-01-01T07:15:26.609Z",
   "platform": "darwin arm64",
-  "zotero": "11.0",
-  "plugin": "2.1.1",
+  "zotero": "11.0.1",
+  "plugin": "2.2.0",
   "note": "Each target has two runs: run 1 includes first-use setup, run 2 is warm. Times are milliseconds measured with performance.now() around the synchronous action or from click to rendered rows for open.",
   "results": [
     {
@@ -10,27 +10,27 @@
       "databaseTags": 1000,
       "runs": [
         {
-          "openMs": 42,
-          "sortNameMs": 10,
-          "sortCountMs": 5,
-          "searchMs": 2,
+          "openMs": 59,
+          "sortNameMs": 12,
+          "sortCountMs": 8,
+          "searchMs": 3,
           "searchRows": 111,
-          "clearSearchMs": 4,
-          "columnSwitch3Ms": 35,
+          "clearSearchMs": 6,
+          "columnSwitch3Ms": 51,
           "columnSwitchRows": 1000,
-          "closeMs": 4,
+          "closeMs": 3,
           "renderedRows": 1000
         },
         {
-          "openMs": 45,
-          "sortNameMs": 8,
-          "sortCountMs": 5,
-          "searchMs": 3,
+          "openMs": 50,
+          "sortNameMs": 10,
+          "sortCountMs": 6,
+          "searchMs": 2,
           "searchRows": 111,
-          "clearSearchMs": 4,
-          "columnSwitch3Ms": 36,
+          "clearSearchMs": 6,
+          "columnSwitch3Ms": 43,
           "columnSwitchRows": 1000,
-          "closeMs": 4,
+          "closeMs": 5,
           "renderedRows": 1000
         }
       ]
@@ -40,25 +40,25 @@
       "databaseTags": 5000,
       "runs": [
         {
-          "openMs": 118,
-          "sortNameMs": 38,
-          "sortCountMs": 18,
+          "openMs": 120,
+          "sortNameMs": 35,
+          "sortCountMs": 21,
           "searchMs": 4,
           "searchRows": 111,
-          "clearSearchMs": 16,
-          "columnSwitch3Ms": 138,
+          "clearSearchMs": 18,
+          "columnSwitch3Ms": 148,
           "columnSwitchRows": 5000,
           "closeMs": 10,
           "renderedRows": 5000
         },
         {
-          "openMs": 131,
-          "sortNameMs": 34,
-          "sortCountMs": 20,
-          "searchMs": 5,
+          "openMs": 110,
+          "sortNameMs": 29,
+          "sortCountMs": 19,
+          "searchMs": 4,
           "searchRows": 111,
-          "clearSearchMs": 19,
-          "columnSwitch3Ms": 144,
+          "clearSearchMs": 16,
+          "columnSwitch3Ms": 141,
           "columnSwitchRows": 5000,
           "closeMs": 11,
           "renderedRows": 5000
@@ -70,27 +70,27 @@
       "databaseTags": 10000,
       "runs": [
         {
-          "openMs": 218,
+          "openMs": 227,
           "sortNameMs": 61,
-          "sortCountMs": 36,
-          "searchMs": 7,
+          "sortCountMs": 37,
+          "searchMs": 8,
           "searchRows": 111,
-          "clearSearchMs": 33,
-          "columnSwitch3Ms": 288,
+          "clearSearchMs": 41,
+          "columnSwitch3Ms": 307,
           "columnSwitchRows": 10000,
           "closeMs": 19,
           "renderedRows": 10000
         },
         {
-          "openMs": 174,
-          "sortNameMs": 60,
-          "sortCountMs": 37,
-          "searchMs": 7,
+          "openMs": 177,
+          "sortNameMs": 65,
+          "sortCountMs": 38,
+          "searchMs": 8,
           "searchRows": 111,
-          "clearSearchMs": 31,
-          "columnSwitch3Ms": 280,
+          "clearSearchMs": 33,
+          "columnSwitch3Ms": 290,
           "columnSwitchRows": 10000,
-          "closeMs": 20,
+          "closeMs": 21,
           "renderedRows": 10000
         }
       ]

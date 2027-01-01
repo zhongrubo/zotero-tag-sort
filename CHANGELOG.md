@@ -3,6 +3,25 @@
 本项目所有值得注意的变更都会记录在此。格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.2.0] - 2026-12-28
+
+### 新增 / Added
+
+- **设置页 UI 全面重做**：对齐翻译收藏插件的设置页规范——无重复 h1；四个可折叠分组
+  （标签显示 / 最大化页 / 按钮显示 / 诊断信息，折叠状态持久化）；统一的“标签 / 控件 / 帮助”
+  三列网格；每个选项右侧的圆形 `?` 按钮打开锚定式使用说明浮层（支持遮罩、关闭按钮、知道了、
+  Esc、Tab 焦点约束与焦点恢复）；布尔选项改为 24×15px 胶囊开关；下拉框与按钮统一 30px 高；
+  状态反馈移到页面右上角胶囊并在 4 秒后自动清除成功提示；使用独立的浅色 / 深色 `--zts-*`
+  设计令牌（深色模式随系统自动切换）。
+  Rebuilt the settings page to follow the Translation Notebook conventions: no duplicated title,
+  four collapsible panels with persisted state, a label/control/help grid, anchored `?` help
+  popovers, pill switches, compact 30px selects/buttons, a transient top-right status pill, and
+  light/dark `--zts-*` design tokens.
+- **测试**：静态契约测试扩展到 60 项，新增设置页面板数量、胶囊开关、帮助浮层、无重复标题与
+  深色模式令牌检查。
+  Expanded the static contract test to 60 checks, covering the settings-page panels, switches,
+  help popover, title rule, and dark-mode tokens.
+
 ## [2.1.1] - 2026-12-28
 
 ### 修复 / Fixed
@@ -379,6 +398,7 @@ Second release, consolidating all features and fixes from the development iterat
 
 第一版。First release.
 
+[2.2.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/zhongrubo/zotero-tag-sort/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.2...v2.1.0
 [1.9.2]: https://github.com/zhongrubo/zotero-tag-sort/compare/v1.9.1...v1.9.2
