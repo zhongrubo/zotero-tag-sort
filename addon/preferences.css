@@ -404,6 +404,12 @@
 	outline-offset: 2px;
 }
 
+/* Row action buttons align to the right edge of the control column
+ * (immediately before the help column), matching the reference settings page. */
+.zts-prefs .zts-v > .zts-btn {
+	margin-inline-start: auto;
+}
+
 /* Help buttons and help popover */
 .zts-prefs .zts-help-btn,
 .zts-prefs .zts-help-disc {

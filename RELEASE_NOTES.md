@@ -34,10 +34,10 @@
 **P2 工程债**
 
 - **模块拆分**：`zotero-tag-sort.js`（核心）、`prefs-store.js`、`i18n.js`、`compat.js`、`sort.js`、`columns.js`、`selection.js`、`overview.js`。
-- **集中兼容层**：Zotero DOM、标签选择器实例、模块加载路径、React fiber、标签计数 SQL 全部集中在 `compat.js`；新增 60 项静态契约测试。
+- **集中兼容层**：Zotero DOM、标签选择器实例、模块加载路径、React fiber、标签计数 SQL 全部集中在 `compat.js`；新增 61 项静态契约测试。
 - **偏好版本与迁移**：`prefSchemaVersion` 当前为 2，启动时自动修复非法旧值；迁移幂等。
 - **回退开关**：设置页「启用插件功能」可立即恢复 Zotero 原生标签选择器并移除全部插件 UI，设置页保留；再次开启即恢复。
-- **兼容测试**：本机在 Zotero 11.0 完成 78 项无头回归；另有 60 项静态契约 + 22 项用假 Zotero 对象模拟 7–10 / 11 两种内部形态的兼容层契约测试。Zotero 7 未在本机复跑（本机只安装了 Zotero 11.0）。
+- **兼容测试**：本机在 Zotero 11.0 完成 78 项无头回归；另有 61 项静态契约 + 22 项用假 Zotero 对象模拟 7–10 / 11 两种内部形态的兼容层契约测试。Zotero 7 未在本机复跑（本机只安装了 Zotero 11.0）。
 - **性能基线（macOS arm64，Zotero 11.0）**：1,000 / 5,000 / 10,000 标签打开总览热态约 50 / 110 / 177ms，按名称排序约 10 / 29 / 65ms，搜索输入约 2 / 4 / 8ms。
 
 **安装 / Install**：在下方 Assets 下载 `zotero-tag-sort.xpi`，Zotero → 工具 → 插件 → 齿轮 →「从文件安装附加组件…」。旧版本偏好会自动迁移。

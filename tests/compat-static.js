@@ -127,6 +127,8 @@ check('settings CSS has light/dark design tokens', settingsCss.includes('--zts-a
 	&& settingsCss.includes('prefers-color-scheme: dark') && settingsCss.includes('--zts-surface'));
 check('settings CSS has collapsible panel and help popover styles',
 	settingsCss.includes('.zts-panel.is-collapsed') && settingsCss.includes('.zts-help-dialog'));
+check('settings CSS right-aligns row action buttons',
+	/\.zts-v\s*>\s*\.zts-btn\s*\{[^}]*margin-inline-start:\s*auto/.test(settingsCss));
 
 let failed = 0;
 for (const item of checks) {

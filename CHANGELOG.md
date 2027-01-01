@@ -17,10 +17,14 @@
   four collapsible panels with persisted state, a label/control/help grid, anchored `?` help
   popovers, pill switches, compact 30px selects/buttons, a transient top-right status pill, and
   light/dark `--zts-*` design tokens.
-- **测试**：静态契约测试扩展到 60 项，新增设置页面板数量、胶囊开关、帮助浮层、无重复标题与
-  深色模式令牌检查。
-  Expanded the static contract test to 60 checks, covering the settings-page panels, switches,
-  help popover, title rule, and dark-mode tokens.
+- **按钮右对齐**：设置页中的操作按钮（恢复默认列宽、恢复总览页默认布局、刷新诊断信息）在
+  控件列内右对齐，紧邻帮助按钮左侧；与参考插件的按钮行布局一致。
+  Row action buttons (reset column widths, reset overview layout, refresh diagnostics) are
+  right-aligned within the control column, immediately before the help column.
+- **测试**：静态契约测试扩展到 61 项，新增设置页面板数量、胶囊开关、帮助浮层、无重复标题、
+  深色模式令牌与按钮右对齐检查。
+  Expanded the static contract test to 61 checks, covering the settings-page panels, switches,
+  help popover, title rule, dark-mode tokens, and right-aligned row buttons.
 
 ## [2.1.1] - 2026-12-28
 

@@ -369,7 +369,7 @@ git push origin v2.2.0
 
 ```sh
 node tests/headless-regression.js   # 78 项无头运行时检查（需本机 Zotero）
-node tests/compat-static.js         # 60 项兼容层 / 模块化静态检查
+node tests/compat-static.js         # 61 项兼容层 / 模块化静态检查
 node tests/compat-contract.js       # 22 项 Zotero 7/10 与 Zotero 11 兼容层契约检查（无需 Zotero）
 node tests/performance-baseline.js  # 1k / 5k / 10k 标签性能基线（需本机 Zotero）
 ```
