@@ -112,15 +112,17 @@ check('prefSchemaVersion default allows migration', /pref\("extensions\.zotero-t
 check('enabled fallback switch has a default', /pref\("extensions\.zotero-tag-sort\.enabled",\s*true\)/.test(prefsDefaults));
 
 const settings = read(path.join(ROOT, 'addon', 'preferences.xhtml'));
-for (const id of ['zts-pref-enabled', 'zts-pref-sort-mode', 'zts-pref-column-count', 'zts-pref-index-auto', 'zts-reset-column-widths', 'zts-pref-show-sort', 'zts-pref-show-clear', 'zts-pref-show-show-all', 'zts-diagnostics']) {
+for (const id of ['zts-pref-enabled', 'zts-pref-sort-mode', 'zts-pref-column-count', 'zts-pref-index-auto', 'zts-reset-column-widths', 'zts-pref-show-sort', 'zts-pref-show-clear', 'zts-pref-show-show-all']) {
 	check('settings pane contains ' + id, settings.includes('id="' + id + '"'));
 }
-check('settings pane has four collapsible panels', (settings.match(/class="zts-panel[ "]/g) || []).length === 4
-	&& (settings.match(/class="zts-panel-toggle"/g) || []).length === 4, (settings.match(/class="zts-panel[ "]/g) || []).length);
+check('settings pane has three collapsible panels', (settings.match(/class="zts-panel[ "]/g) || []).length === 3
+	&& (settings.match(/class="zts-panel-toggle"/g) || []).length === 3, (settings.match(/class="zts-panel[ "]/g) || []).length);
 check('settings pane uses pill switches', (settings.match(/role="switch"/g) || []).length >= 6,
 	(settings.match(/role="switch"/g) || []).length);
 check('settings pane has a per-option help popover', settings.includes('id="zts-help-layer"')
 	&& settings.includes('class="zts-help-btn"') && settings.includes('data-help="enabled"'));
+check('settings pane has no diagnostics card', !settings.includes('zts-diagnostics')
+	&& !settings.includes('zts-panel-diagnostics') && !settings.includes('data-help="diagnostics"'));
 check('settings pane does not duplicate the injected page title', !/<html:h1\b/.test(settings));
 const settingsCss = read(path.join(ROOT, 'addon', 'preferences.css'));
 check('settings CSS has light/dark design tokens', settingsCss.includes('--zts-accent')

@@ -8,7 +8,7 @@
 ### 新增 / Added
 
 - **设置页 UI 全面重做**：对齐翻译收藏插件的设置页规范——无重复 h1；四个可折叠分组
-  （标签显示 / 最大化页 / 按钮显示 / 诊断信息，折叠状态持久化）；统一的“标签 / 控件 / 帮助”
+  （标签显示 / 最大化页 / 按钮显示，折叠状态持久化）；统一的“标签 / 控件 / 帮助”
   三列网格；每个选项右侧的圆形 `?` 按钮打开锚定式使用说明浮层（支持遮罩、关闭按钮、知道了、
   Esc、Tab 焦点约束与焦点恢复）；布尔选项改为 24×15px 胶囊开关；下拉框与按钮统一 30px 高；
   状态反馈移到页面右上角胶囊并在 4 秒后自动清除成功提示；使用独立的浅色 / 深色 `--zts-*`
@@ -17,10 +17,14 @@
   four collapsible panels with persisted state, a label/control/help grid, anchored `?` help
   popovers, pill switches, compact 30px selects/buttons, a transient top-right status pill, and
   light/dark `--zts-*` design tokens.
-- **按钮右对齐**：设置页中的操作按钮（恢复默认列宽、恢复总览页默认布局、刷新诊断信息）在
-  控件列内右对齐，紧邻帮助按钮左侧；与参考插件的按钮行布局一致。
+- **按钮右对齐**：设置页中的操作按钮（恢复默认列宽、恢复总览页默认布局）在控件列内右对齐，紧邻帮助
+  按钮左侧；与参考插件的按钮行布局一致。
   Row action buttons (reset column widths, reset overview layout, refresh diagnostics) are
   right-aligned within the control column, immediately before the help column.
+- **移除诊断信息卡片**：设置页不再显示诊断信息面板，分组面板由四个减少为三个，默认折叠
+  偏好同步移除 `diagnostics`；核心的兼容诊断 API 仍保留供回归测试使用。
+  Removed the diagnostics card from the settings page (three panels now) and dropped
+  `diagnostics` from the default collapsed-panel preference.
 - **测试**：静态契约测试扩展到 61 项，新增设置页面板数量、胶囊开关、帮助浮层、无重复标题、
   深色模式令牌与按钮右对齐检查。
   Expanded the static contract test to 61 checks, covering the settings-page panels, switches,

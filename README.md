@@ -198,15 +198,13 @@ feedback, and logic are untouched.
 - **恢复默认列宽**：只恢复 14 / 64 / 22 三列比例并恢复自动序号宽度；
   **恢复总览页默认布局**：另外把分栏恢复为 1 栏。均在重新打开最大化页后生效。
 - **按钮显示**：分别控制侧边栏排序栏中的「排序」「取消选择」「最大化」按钮，改后立即生效。
-- **诊断信息**：显示插件与 Zotero 版本、偏好 schema 版本、当前排序 / 分栏 / 列宽 / 按钮设置、
-  兼容层探测结果与补丁状态，并可点「刷新诊断信息」。
 - **启用插件功能（回退开关）**：关闭后立即恢复 Zotero 原生标签选择器并移除所有插件 UI，
   设置页仍可打开，再次勾选即可恢复。
 
 设置页的视觉与交互参考翻译收藏插件的设置页规范：
 
 - **不重复页面标题**：由 Zotero 设置面板注入插件名，页面内不再放同名 h1。
-- **四个可折叠分组**：标签显示、最大化页、按钮显示、诊断信息；默认只展开第一组，折叠状态
+- **三个可折叠分组**：标签显示、最大化页、按钮显示；默认只展开第一组，折叠状态
   会记住（`collapsedPanels` 偏好），面板标题带图标与展开箭头。
 - **统一的标签 / 控件 / 帮助三列网格**：每个选项右侧有圆形 `?` 按钮，点击打开带指向箭头的
   使用说明浮层；支持点击遮罩、关闭按钮、知道了按钮与 Esc 关闭，并处理焦点回到触发按钮。
@@ -218,7 +216,7 @@ feedback, and logic are untouched.
 - 页面宽度始终填满设置内容区，不设固定最小 / 最大宽度。
 
 The settings page follows the Translation Notebook settings-page conventions: no duplicated
-page title, four collapsible panels (first expanded, state remembered), a three-column
+page title, three collapsible panels (first expanded, state remembered), a three-column
 label / control / help grid with circular `?` buttons that open anchored help popovers, pill
 switches, compact 30px selects and buttons, a top-right transient status pill, and light/dark
 `--zts-*` design tokens. The pane still fills the available settings width fluidly.
@@ -338,7 +336,7 @@ tests/performance-baseline.json # 本机记录的基线结果
 | `extensions.zotero-tag-sort.showShowAllButton` | `true` | 是否显示侧边栏「最大化」按钮 |
 | `extensions.zotero-tag-sort.enabled` | `true` | 总开关 / 回退开关；`false` 时恢复 Zotero 原生标签选择器 |
 | `extensions.zotero-tag-sort.prefSchemaVersion` | `0`（启动后迁移为 `2`） | 偏好 schema 版本；启动时自动把旧版本归一化到当前版本 |
-| `extensions.zotero-tag-sort.collapsedPanels` | `["overview","buttons","diagnostics"]`（JSON 字符串） | 设置页中折叠的分组面板 |
+| `extensions.zotero-tag-sort.collapsedPanels` | `["overview","buttons"]`（JSON 字符串） | 设置页中折叠的分组面板 |
 
 可在 Zotero 的 `about:config` 中修改。
 也可以在 Zotero「设置 → Zotero Tag Sort」中修改。Both can also be changed in

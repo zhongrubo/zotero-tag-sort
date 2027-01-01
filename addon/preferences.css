@@ -225,7 +225,6 @@
 .zts-prefs .zts-panel-h [data-icon="display"] { --zts-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIwLjU5IDEzLjQxIDEzLjQyIDIwLjU4YTIgMiAwIDAgMS0yLjgzIDBMMiAxMlYyaDEwbDguNTkgOC41OWEyIDIgMCAwIDEgMCAyLjgyeiIvPjxjaXJjbGUgY3g9IjciIGN5PSI3IiByPSIxIiBmaWxsPSIjMDAwIiBzdHJva2U9Im5vbmUiLz48L3N2Zz4="); }
 .zts-prefs .zts-panel-h [data-icon="overview"] { --zts-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iMyIgeT0iNCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxwYXRoIGQ9Ik05IDR2MTZNMTUgNHYxNiIvPjwvc3ZnPg=="); }
 .zts-prefs .zts-panel-h [data-icon="buttons"] { --zts-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTQgNmgxNk00IDEyaDE2TTQgMThoMTYiLz48Y2lyY2xlIGN4PSI5IiBjeT0iNiIgcj0iMiIgZmlsbD0iIzAwMCIgc3Ryb2tlPSJub25lIi8+PGNpcmNsZSBjeD0iMTUiIGN5PSIxMiIgcj0iMiIgZmlsbD0iIzAwMCIgc3Ryb2tlPSJub25lIi8+PGNpcmNsZSBjeD0iOCIgY3k9IjE4IiByPSIyIiBmaWxsPSIjMDAwIiBzdHJva2U9Im5vbmUiLz48L3N2Zz4="); }
-.zts-prefs .zts-panel-h [data-icon="info"] { --zts-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iOSIvPjxwYXRoIGQ9Ik0xMiAxMXY1TTEyIDhoLjAxIi8+PC9zdmc+"); }
 
 /* Rows: 116px label, flexible control, 30px help button */
 .zts-prefs .zts-row {
@@ -612,26 +611,6 @@
 
 .zts-prefs .zts-help-foot .zts-btn:hover {
 	background: var(--zh-hover);
-}
-
-/* Diagnostics block */
-.zts-prefs .zts-diagnostics {
-	box-sizing: border-box;
-	width: 100%;
-	max-width: 100%;
-	max-height: 220px;
-	margin: 2px 0 0;
-	padding: 8px 10px;
-	overflow: auto;
-	border: 1px solid var(--zts-line);
-	border-radius: var(--zts-r);
-	background: var(--zts-ctl);
-	color: var(--zts-sub);
-	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-	font-size: 12px;
-	line-height: 1.55;
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
 }
 
 /* Dark mode tokens (same palette as the reference settings page) */

@@ -15,7 +15,6 @@
 	const PREF_COLUMN_WIDTHS = PREF_PREFIX + "overviewColumnWidths";
 	const PREF_COLUMN_COUNT = PREF_PREFIX + "overviewColumnCount";
 	const PREF_INDEX_MANUAL = PREF_PREFIX + "overviewIndexManualWidth";
-	const PREF_SCHEMA = PREF_PREFIX + "prefSchemaVersion";
 	const PREF_SHOW_SORT = PREF_PREFIX + "showSortButton";
 	const PREF_SHOW_CLEAR = PREF_PREFIX + "showClearButton";
 	const PREF_SHOW_ALL = PREF_PREFIX + "showShowAllButton";
@@ -23,7 +22,7 @@
 	const PREF_COLLAPSED = PREF_PREFIX + "collapsedPanels";
 	const ROOT_ID = "zts-preferences-root";
 	const MODES = ["alpha-asc", "alpha-desc", "time-desc", "time-asc", "length-asc", "length-desc"];
-	const DEFAULT_COLLAPSED = ["overview", "buttons", "diagnostics"];
+	const DEFAULT_COLLAPSED = ["overview", "buttons"];
 	const BUTTON_PREFS = [
 		["zts-pref-show-sort", PREF_SHOW_SORT],
 		["zts-pref-show-clear", PREF_SHOW_CLEAR],
@@ -40,7 +39,6 @@
 		"show-sort": "控制标签列表上方排序栏中的「排序」按钮是否显示；修改后立即生效。",
 		"show-clear": "控制标签列表上方排序栏中的「取消选择」按钮是否显示；修改后立即生效。",
 		"show-show-all": "控制标签列表上方排序栏中的「最大化」按钮是否显示；修改后立即生效。",
-		diagnostics: "显示插件与 Zotero 版本、偏好 schema 版本、当前排序 / 分栏 / 列宽 / 按钮设置、兼容层探测结果与补丁状态，用于排查兼容问题。",
 	};
 	let statusTimer = null;
 
@@ -112,16 +110,6 @@
 		syncSwitch(input);
 	}
 
-	function getPlugin() {
-		try {
-			const win = Zotero.getMainWindow && Zotero.getMainWindow();
-			return win && win.ZoteroTagSort ? win.ZoteroTagSort : null;
-		}
-		catch (e) {
-			return null;
-		}
-	}
-
 	function syncFromPrefs() {
 		const root = byId(ROOT_ID);
 		if (!root) return;
@@ -149,35 +137,6 @@
 			columns.value = String(count);
 			if (columns.value !== String(count)) columns.value = "1";
 		}
-	}
-
-	function refreshDiagnostics() {
-		const pre = byId("zts-diagnostics");
-		if (!pre) return;
-		const plugin = getPlugin();
-		const widthRaw = getPref(PREF_COLUMN_WIDTHS, "14,64,22");
-		const count = Number(getPref(PREF_COLUMN_COUNT, 1));
-		const lines = [
-			"Plugin: Zotero Tag Sort " + (plugin ? plugin.version : "(unknown)"),
-			"Zotero: " + (typeof Zotero.version === "string" ? Zotero.version : "(unknown)"),
-			"Locale: " + (plugin ? plugin.getLocale() : (Zotero.locale || "en-US")),
-			"Preference schema: " + getPref(PREF_SCHEMA, 0),
-			"Sort mode: " + getPref(PREF_SORT_MODE, "alpha-asc"),
-			"Columns: " + (count === 0 ? "auto" : String(count)),
-			"Column widths: " + (typeof widthRaw === "string" ? widthRaw : JSON.stringify(widthRaw)),
-			"Index width: " + (getPref(PREF_INDEX_MANUAL, false) ? "manual" : "auto"),
-			"Enabled: " + (getPref(PREF_ENABLED, true) !== false),
-			"Buttons: sort=" + (getPref(PREF_SHOW_SORT, true) !== false)
-				+ ", clear=" + (getPref(PREF_SHOW_CLEAR, true) !== false)
-				+ ", maximize=" + (getPref(PREF_SHOW_ALL, true) !== false),
-		];
-		if (plugin && typeof plugin.getCompatDiagnostics === "function") {
-			try {
-				lines.push(...plugin.getCompatDiagnostics());
-			}
-			catch (e) {}
-		}
-		pre.textContent = lines.join("\n");
 	}
 
 	/* ---------------- collapsible panels ---------------- */
@@ -361,7 +320,6 @@
 		const indexAuto = byId("zts-pref-index-auto");
 		const resetWidths = byId("zts-reset-column-widths");
 		const resetLayout = byId("zts-reset-overview-layout");
-		const refresh = byId("zts-refresh-diagnostics");
 		const enabled = byId("zts-pref-enabled");
 
 		if (enabled && !enabled.__ztsBound) {
@@ -449,10 +407,6 @@
 				});
 			}
 		}
-		if (refresh && !refresh.__ztsBound) {
-			refresh.__ztsBound = true;
-			refresh.addEventListener("click", refreshDiagnostics);
-		}
 	}
 
 	function init() {
@@ -462,7 +416,6 @@
 		bindControls();
 		initPanels();
 		initHelp();
-		refreshDiagnostics();
 	}
 
 	document.addEventListener("showing", (event) => {
